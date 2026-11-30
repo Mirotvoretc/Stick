@@ -2,19 +2,20 @@
    v2.7 — КЛАСС «КИЛЛЕР» (хардкор)
    250 HP, урон ×1.1. Способность — удар по метке с тайминг-шкалой.
    =================================================================== */
-CH.push({n:'Киллер',hp:250,sp:1.04,dm:1.1,killer:1,d:'ХАРДКОР: 250 HP, урон ×1.1. Способность — удар по метке: над самим Киллером появляется шкала с бегунком, нажми способность ещё раз, когда он в зелёной зоне. Попадание: 10 урона, перезарядка сбрасывается сразу; каждое попадание подряд удваивает урон (20, 40, 80…), после 5-го зона уже в 1,5 раза. Промах: оглушение на 1 с и перезарядка 15 с.'});
-const KB={w:112,h:12,base:.085};
-function killerZone(e){const st=e.kStreak||0;let z=KB.base*((e.ev&&e.ev.kz)||1);if(st>=5)z/=1.5;if(st>=10)z/=1.5;return z}
+CH.push({n:'Киллер',hp:250,sp:1.04,dm:1.1,killer:1,d:'ХАРДКОР: 250 HP. Способность — метка с таймингом. Начальная зона занимает 75% шкалы и наносит 5 урона; каждый точный удар увеличивает урон в 1,67 раза и сужает зону вплоть до 2%. Промах оглушает на 1 с и даёт перезарядку 15 с.'});
+const KB={w:112,h:12,base:.75};
+function killerZone(e){const st=e.kStreak||0,zs=[.75,.65,.35,.10,.08,.065,.05,.04,.03,.02];return Math.max(.02,Math.min(.75,zs[Math.min(st,zs.length-1)]*((e.ev&&e.ev.kz)||1)))}
+function killerDamage(e){return Math.round(5*Math.pow(1.67,Math.min(30,e.kStreak||0))*((e.ev&&e.ev.kd)||1))}
 function killerTarget(e){let t=null,bd=900;for(const o of ents){if(o.hp<=0||o.tm==e.tm||o.bat>0||o.cl)continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd){bd=d;t=o}}return t}
 function killerPress(e){const K=e.kl;
  if(!K){if(e.kc>0||(e.klLock||0)>0)return;const t=killerTarget(e);
-  if(!t){e.kc=1;e.kcMax=1;return}
-  e.kl={tg:t,ph:R()*6.28,t:0,pos:.5,seed:R()*6};fx(e.x,e.y-e.h*.65,8,'#ff5c82',180);return}
+  if(!t){e.kc=1;e.kcMax=1;TX.push({x:e.x,y:e.y-e.h-14,t:'НЕТ ЦЕЛИ',l:.7,c:'#9aa4b8'});return}
+  e.kl={tg:t,ph:R()*6.28,t:0,pos:.5,seed:R()*6};animeT('ring',t.x,t.y-t.h*.5,'#ff3b6b',{r:60,d:.4});animeT('lines',t.x,t.y-t.h*.5,'#ff7a9a',{r:50,d:.35,n:16});TX.push({x:t.x,y:t.y-t.h-48,t:'МЕТКА!',l:.7,c:'#ff6a8a',s:20});return}
  if(K.t<.1)return;
  const ok=Math.abs(K.pos-.5)<=killerZone(e)/2;killerResolve(e,ok)}
 function killerResolve(e,ok,silent){const K=e.kl;if(!K)return;const t=K.tg;e.kl=null;
- if(ok){const st=e.kStreak||0,dmg=Math.round(10*Math.pow(2,Math.min(7,st))*(CH[e.ch].dm||1)*(e.dm||1)*((e.ev&&e.ev.kd)||1));e.kStreak=st+1;
-  if(t&&t.hp>0){hit(t,dmg,e,(Math.sign(t.x-e.x)||1)*320,0,1,slimeNextAttackId())}
+ if(ok){const st=e.kStreak||0,dmg=killerDamage(e);e.kStreak=st+1;
+  if(t&&t.hp>0){const source={...e,wp:null};hit(t,dmg,source,(Math.sign(t.x-e.x)||1)*320,0,1,slimeNextAttackId())}
   const x=t?t.x:e.x,y=t?t.y-t.h*.5:e.y-30;
   animeT('slash',x,y,'#ff3b6b',{a:-.7,r:110,d:.4});animeT('slash',x,y,'#ffffff',{a:.7,r:100,d:.34});animeT('lines',x,y,'#ffd0dc',{r:110,d:.45,n:28});animeT('star',x,y,'#fff',{r:50,d:.3});
   G.sh=Math.max(G.sh,6+Math.min(10,st*2));G.hs=.07;e.kc=0;e.kcMax=1;e.klLock=.3;
@@ -25,16 +26,18 @@ function killerResolve(e,ok,silent){const K=e.kl;if(!K)return;const t=K.tg;e.kl=
   animeT('ring',e.x,e.y-e.h,'#9aa4b8',{r:50,d:.4});TX.push({x:e.x,y:e.y-e.h-18,t:silent?'ТАЙМАУТ!':'ПРОМАХ!',l:1.1,c:'#ff7a7a',s:24});fx(e.x,e.y-e.h,10,'#ffd166',200)}}
 function killerTick(e,dt){if(!e.kInit){e.kInit=1;e.kc=0}e.klLock=Math.max(0,(e.klLock||0)-dt);const K=e.kl;if(!K)return;
  if(!K.tg||K.tg.hp<=0){e.kl=null;e.kc=1;e.kcMax=1;return}
- K.t+=dt;const w=Math.max(1.3,3.3*(1+.78*Math.sin(K.t*1.9+K.seed))*((e.ev&&e.ev.kt)||1));K.ph+=dt*w;K.pos=.5+.5*Math.sin(K.ph);
+ K.t+=dt;const w=Math.max(1.15,2.82*Math.min(1,.55+K.t*.75)*(1+.78*Math.sin(K.t*1.55+K.seed))*((e.ev&&e.ev.kt)||1));K.ph+=dt*w;K.pos=.5+.5*Math.sin(K.ph);
  if(K.t>6)killerResolve(e,false,true)}
-function drawKillerMeter(e){
- const K=e&&e.kl,t=K&&K.tg;if(!K||!t||t.hp<=0)return;
- const w=58,h=4,x=cl(e.x-w*.5,8,W-w-8),y=cl(e.y-e.h-9,8,H-12),z=cl(killerZone(e),.025,.4),zoneW=Math.max(8,w*z),marker=x+cl(K.pos,0,1)*w;
- cx.save();cx.globalAlpha=.98;rr(x-2,y-2,w+4,h+4,'#090d18e8',cx,3);rr(x,y,w,h,'#303746',cx,2);rr(x+w*.5-zoneW*.5,y+1,zoneW,h-2,'#54e39a',cx,1);cx.fillStyle='#fff';cx.fillRect(marker-1,y-1,2,h+2);cx.restore();
-}
 function drawKiller(){
  for(const e of ents){
-  if(CH[e.ch]&&CH[e.ch].killer&&e.kl&&e.hp>0)drawKillerMeter(e);
-  if(e.stun>0&&e.hp>0){const T=G.t*6;cx.save();cx.fillStyle='#ffe066';for(let i=0;i<3;i++){const a=T+i*2.09;cx.save();cx.translate(e.x+Math.cos(a)*18,e.y-e.h-8+Math.sin(a)*5);cx.rotate(a);cx.beginPath();for(let j=0;j<10;j++){const q=j%2?2:5;cx.lineTo(Math.cos(j*.628)*q,Math.sin(j*.628)*q)}cx.closePath();cx.fill();cx.restore()}cx.restore()}
- }
-}
+  if(e.kl&&e.hp>0){const t=e.kl.tg;if(t&&t.hp>0){cx.save();cx.globalAlpha=.9;cx.strokeStyle='#ff3b6b';cx.lineWidth=2;cx.beginPath();cx.arc(t.x,t.y-t.h*.5,t.h*.62,0,7);cx.stroke();cx.setLineDash([5,6]);cx.beginPath();cx.moveTo(t.x-t.h*.9,t.y-t.h*.5);cx.lineTo(t.x+t.h*.9,t.y-t.h*.5);cx.moveTo(t.x,t.y-t.h*1.4);cx.lineTo(t.x,t.y-t.h*.1);cx.stroke();cx.restore()}}
+  if(e.stun>0&&e.hp>0){const T=G.t*6;cx.save();cx.fillStyle='#ffe066';for(let i=0;i<3;i++){const a=T+i*2.09;cx.save();cx.translate(e.x+Math.cos(a)*18,e.y-e.h-8+Math.sin(a)*5);cx.rotate(a);cx.beginPath();for(let j=0;j<10;j++){const q=j%2?2:5;cx.lineTo(Math.cos(j*.628)*q,Math.sin(j*.628)*q)}cx.closePath();cx.fill();cx.restore()}cx.restore()}}}
+/* шкала — в экранных координатах поверх всего: не трясётся и ничем не перекрывается */
+function drawKillerBar(){for(const e of ents){if(!e.kl||e.hp<=0)continue;const K=e.kl,t=K.tg;if(!t||t.hp<=0)continue;
+  const w=170,h=18,z=killerZone(e),bx=(t.x-CAM.x)*CAM.z,by=Math.max(150,(t.y-t.h-CAM.y)*CAM.z-40);
+  cx.save();cx.translate(Math.round(clamp2(bx,w/2+20,VW-w/2-20)),Math.round(by));
+  rr(-w/2-5,-h/2-5,w+10,h+10,'#05060cf5',cx,7);cx.fillStyle='#2a2f44';cx.fillRect(-w/2,-h/2,w,h);
+  cx.fillStyle='#3dff7a';cx.fillRect(-z*w/2,-h/2,z*w,h);cx.fillStyle='#b8ffd0';cx.fillRect(-1,-h/2,2,h);
+  const sx=(K.pos-.5)*w;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(sx,-h/2-8);cx.lineTo(sx+6,-h/2-1);cx.lineTo(sx-6,-h/2-1);cx.closePath();cx.fill();cx.fillRect(sx-1.5,-h/2-1,3,h+2);
+  cx.font='bold 14px system-ui,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#000';const tx='×'+((e.kStreak||0)+1)+' · '+killerDamage(e);cx.strokeText(tx,0,-h/2-14);cx.fillStyle='#ffd0dc';cx.fillText(tx,0,-h/2-14);cx.restore()}}
+const clamp2=(v,a,b)=>Math.max(a,Math.min(b,v));

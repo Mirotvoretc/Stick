@@ -14,7 +14,7 @@ function ultRun(e,a,t){const k=a.k,end=d=>{e.atk=null;e.tel=null;e.bt=d},cy=e.y-
    for(const f of foes(e).slice(0,4))rockAt(f.x,f.y,.9,e.tm,e,bossDamage(18),'#a24dff','blade');
    for(const d of[-1,1])hwave(e.x+d*30,e.y,d,760,2.2,e.tm,e,bossDamage(16),'#b06bff');fx(e.x,cy,50,'#b06bff',520);animeT('slash',e.x,cy,'#d9b8ff',{a:-.35,r:420,d:.5});animeT('slash',e.x,cy,'#ffffff',{a:.35,r:380,d:.45})}
   if(a.t>3.4){e.vul=1.6;end(4.6)}}
- else if(k=='quake'){const r=640;e.tel={k:'ring',r,p:Math.min(1,a.t/1.4),c:'#ffb347',arm:Math.min(1,a.t/1.4)};
+ else if(k=='quake'){const r=560;e.tel={k:'ring',r,p:Math.min(1,a.t/1.4),c:'#ffb347',arm:Math.min(1,a.t/1.4)};
   if(a.t>=1.4&&!a.go){a.go=1;e.tel=null;for(const d of[-1,1]){hwave(e.x+d*30,e.y,d,620,3,e.tm,e,bossDamage(28),'#ffb347');hwave(e.x+d*30,e.y,d,430,3,e.tm,e,bossDamage(22),'#e5c28d')}
    for(let i=0;i<12;i++)rockAt(80+R()*(W-160),GY,.5+i*.16,e.tm,e,bossDamage(20),'#cbb08a');G.sh=Math.max(G.sh,22);fx(e.x,e.y,50,'#ffb347',560);animeT('ring',e.x,e.y,'#ffd9a0',{r:520,sq:.22,d:.6});e.vul=2.4}
   if(a.t>3.6)end(4.4)}
@@ -56,54 +56,12 @@ function drawAbsorberAura(e){const T=G.t,x=e.x,y=e.y-e.h*.5;cx.save();cx.globalC
 /* ---------- карта «Небесная станция» ---------- */
 MP.push({n:'Небесная станция',g:['#040a22','#3f86ff'],h:'#14295e',d:'s',s:11,p:'#3b5078',t:'#9fe8ff',pl:[[40,540,150],[1090,540,150],[345,550,140],[795,550,140],[180,430,120],[980,430,120],[565,440,150],[40,320,110],[1130,320,110],[370,325,130],[780,325,130],[215,205,120],[945,205,120],[565,190,130]]});
 
-/* ---------- раскладка платформ на большую арену: по краям, сверху и без толпы в центре ---------- */
-function bigMap(m){
- const source=(m.pl||[]).map(p=>p.slice());
- const tier=y=>y>=480?0:y>=380?1:y>=250?2:3;
- const targetY=[852,706,560,414],refY=[550,440,320,205],rows=[[],[],[],[]];
- for(const p of source){
-  const t=tier(p[1]),cx=cl(W/2+((p[0]+p[2]/2)-600)*1.5,88,W-88);
-  const w=cl(Math.round(p[2]*1.22),108,156),y=targetY[t]+Math.round((p[1]-refY[t])*.08);
-  rows[t].push({cx,y,w,t});
- }
- for(const row of rows){
-  row.sort((a,b)=>a.cx-b.cx);
-  let cursor=46;
-  for(const p of row){p.x=Math.max(Math.round(p.cx-p.w/2),cursor);cursor=p.x+p.w+54}
-  let right=row.length?row[row.length-1].x+row[row.length-1].w:0;
-  if(right>W-46){const shift=right-(W-46);for(const p of row)p.x-=shift}
-  if(row.length&&row[0].x<46){const shift=46-row[0].x;for(const p of row)p.x+=shift}
- }
- const platforms=rows.flat().map(p=>[Math.round(p.x),Math.round(p.y),p.w]);
- const addStep=(cx,y,w=88)=>{
-  const offsets=[0,-92,92,-166,166,-238,238,-310,310];
-  for(const off of offsets){
-   const x=cl(Math.round(cx+off-w/2),42,W-42-w),center=x+w/2,yy=Math.round(y);
-   const blocked=platforms.some(p=>Math.abs(p[1]-yy)<32&&center-w/2<p[0]+p[2]+25&&center+w/2>p[0]-25);
-   if(blocked)continue;
-   platforms.push([x,yy,w]);
-   return true;
-  }
-  return false;
- };
- const bottom=rows[0].slice().sort((a,b)=>Math.abs(a.cx-W/2)-Math.abs(b.cx-W/2));
- for(const p of bottom.slice(0,Math.min(2,bottom.length)))addStep(p.cx+(p.cx<W/2?68:-68),934,86);
- if(!platforms.some(p=>Math.abs(p[1]-934)<28&&Math.abs(p[0]+p[2]/2-W/2)<150))addStep(W/2,934,86);
- for(let t=0;t<3;t++){
-  const lower=rows[t],upper=rows[t+1];
-  if(!lower.length||!upper.length)continue;
-  for(const a of lower){
-   const b=upper.reduce((best,p)=>Math.abs(p.cx-a.cx)<Math.abs(best.cx-a.cx)?p:best,upper[0]);
-   const dx=b.cx-a.cx,dy=b.y-a.y;
-   const steps=Math.max(1,Math.ceil(Math.abs(dx)/190)-1,Math.ceil(Math.abs(dy)/96)-1);
-   for(let j=1;j<=steps;j++){
-    const f=j/(steps+1),x=a.cx+dx*f,y=a.y+dy*f;
-    addStep(x,y,82+(m.s%3)*4);
-   }
-  }
-  const centralA=lower.reduce((best,p)=>Math.abs(p.cx-W/2)<Math.abs(best.cx-W/2)?p:best,lower[0]);
-  const centralB=upper.reduce((best,p)=>Math.abs(p.cx-W/2)<Math.abs(best.cx-W/2)?p:best,upper[0]);
-  addStep((centralA.cx+centralB.cx)/2,(centralA.y+centralB.y)/2,92);
- }
- m.pl=platforms;
-}
+/* ---------- раскладка платформ: ярусами «кирпичной кладкой» по всей ширине арены ----------
+   ярус выше стоит над промежутками яруса ниже — на любую платформу можно допрыгнуть и с края, и из центра */
+function bigMap(m){const seed=m.s||1,rnd=i=>{const v=Math.abs(Math.sin(seed*91.7+i*12.9898)*43758.5453);return v-Math.floor(v)};
+ const TY=[852,706,560,414],WD=[250,235,220,205],U=W-240,n0=Math.max(5,Math.round(U/385)),pl=[];
+ let prev=[];for(let i=0;i<n0;i++)prev.push(120+U*(i+.5)/n0);
+ for(let t=0;t<4;t++){const cur=t==0?prev:prev.slice(1).map((c,i)=>(prev[i]+c)/2);
+  cur.forEach((c,i)=>{const edge=i==0||i==cur.length-1;if(t>0&&!edge&&rnd(t*17+i)<.14)return;const w=WD[t]+Math.round((rnd(t*7+i)-.5)*40),y=TY[t]+Math.round((rnd(t*13+i)-.5)*14);pl.push([Math.round(c-w/2),y,w])});
+  prev=cur}
+ m.pl=pl}

@@ -6,7 +6,7 @@
    =================================================================== */
 const GSPD=.8;            // все сущности медленнее на 20%
 const TS=.35,TSC=.315;    // временной излучатель: скорость x0.35 (замедление на 65%), перезарядка x0.315
-const SLIME_WEAK=.6;      // слизь слабее на 40%
+const SLIME_WEAK=1;       // слизь: старт ×0.7 без дополнительного ослабления
 const SLIME_NEED=250;     // убийств зомби для открытия Слизи
 const PERF={ema:.0167,res:1,low:0,cool:4,downs:0,fps:60,fc:0,ft:0,ok:0};
 let OB=[],DR=[],DY={pl:[],pads:[],tp:[]};
@@ -16,26 +16,26 @@ function tsAt(x,y,tm){const f=G.timeField;if(!f||f.tm==tm)return 1;return Math.h
 
 /* ---------- сохранение настроек ---------- */
 function loadS(){try{const v=JSON.parse(localStorage.getItem('sa_settings')||'null');if(!v)return;
- for(const k of['mode','rounds','t3','swap','soft','ix','props','boss','fps','gfx','chaos'])if(v[k]!=null)S[k]=v[k];
+ for(const k of['mode','rounds','t3','swap','soft','ix','props','boss','fps','gfx','chaos','ct'])if(v[k]!=null)S[k]=v[k];
  if(!MD[S.mode])S.mode='duel';
  if(Array.isArray(v.maps)){const m=v.maps.filter(i=>MP[i]);if(m.length)S.maps=m}
  if(Array.isArray(v.p))v.p.forEach((q,i)=>{if(!S.p[i]||!q)return;if(q.c!=null&&COL[q.c])S.p[i].c=q.c;if(q.ch!=null&&CH[q.ch])S.p[i].ch=q.ch;if(q.k)Object.assign(S.p[i].k,q.k)})}catch(e){}}
-function saveS(){try{localStorage.setItem('sa_settings',JSON.stringify({mode:S.mode,rounds:S.rounds,t3:S.t3,swap:S.swap|0,soft:S.soft,ix:S.ix,props:S.props,boss:S.boss,fps:S.fps,gfx:S.gfx,chaos:S.chaos,maps:S.maps,p:S.p.map(p=>({c:p.c,ch:p.ch,k:p.k}))}))}catch(e){}}
+function saveS(){try{localStorage.setItem('sa_settings',JSON.stringify({mode:S.mode,rounds:S.rounds,t3:S.t3,swap:S.swap|0,soft:S.soft,ix:S.ix,props:S.props,boss:S.boss,fps:S.fps,gfx:S.gfx,chaos:S.chaos,ct:S.ct,maps:S.maps,p:S.p.map(p=>({c:p.c,ch:p.ch,k:p.k}))}))}catch(e){}}
 
 /* ---------- ЦЕПНАЯ МОЛНИЯ: минимум 4 цели, при убийстве перескакивает дальше ---------- */
 function chainBolt(src,first,dm,aid,o){o=o||{};
- const tm=src.tm,range=o.range||210,fall=o.fall||.82,kx=o.kx||0,col=o.c||'#63eaff';let left=Math.max(4,o.n||4);
+ const tm=src.tm,range=o.range||210,fall=o.fall||.82,kx=o.kx||0,col=o.c||'#63eaff';let left=Math.max(o.minN==null?4:o.minN,o.n||4);
  let ox=o.ox,oy=o.oy;if(ox==null){ox=src.x;oy=src.y-(src.h||40)*.6}
  const done=[first];let tgt=first,d=dm,bonus=0;
  for(let g=0;g<16&&tgt;g++){
-  const tx=tgt.x,ty=tgt.y-tgt.h*.5,hp0=tgt.hp;if(src&&src.isTur&&turretPlatformBlocks(ox,oy,tx,ty))break;
+  const tx=tgt.x,ty=tgt.y-tgt.h*.5,hp0=tgt.hp;
   ZP.push({x1:ox,y1:oy,x2:tx,y2:ty,life:g?.2:.26,c:g?'#d6fbff':col});
   hit(tgt,Math.max(1,Math.round(d)),src,(Math.sign(tx-ox)||1)*kx,0,0,aid);
   fx(tx,ty,g?6:12,col,240);left--;
   if(tgt.hp<=0&&hp0>0&&bonus<3){bonus++;left++}          // убил цель — молния бьёт ещё одну рядом
   if(left<=0)break;
   let nx=null,bd=range;
-  for(const q of ents){if(q.hp<=0||q.tm==tm||q.bat>0||done.includes(q))continue;if(src&&src.isTur&&turretPlatformBlocks(tx,ty,q.x,q.y-q.h*.5))continue;const dd=Math.hypot(q.x-tx,q.y-q.h*.5-ty);if(dd<bd){bd=dd;nx=q}}
+  for(const q of ents){if(q.hp<=0||q.tm==tm||q.bat>0||done.includes(q))continue;const dd=Math.hypot(q.x-tx,q.y-q.h*.5-ty);if(dd<bd){bd=dd;nx=q}}
   if(!nx)break;done.push(nx);ox=tx;oy=ty;tgt=nx;d*=fall}
  G.sh=Math.max(G.sh,5);return done.length}
 function teslaFire(e,dm,aid){
@@ -54,30 +54,34 @@ function blastArea(x,y,r,dm,src,tm,aid,kx,fzT){
  for(const w of WALLS)if(w.hp>0&&(tm==null||w.tm!=tm)&&Math.abs(w.x-x)<r+96&&y>w.y-r&&y<w.bottom+r)w.hp-=Math.max(1,Math.round(dm/22))}
 
 /* ---------- ТУРЕЛИ: прочность 100, враги атакуют, эволюция ---------- */
-function turretSegmentHitsRect(x1,y1,x2,y2,left,top,right,bottom){const dx=x2-x1,dy=y2-y1;let lo=0,hi=1;const p=[-dx,dx,-dy,dy],q=[x1-left,right-x1,y1-top,bottom-y1];for(let i=0;i<4;i++){if(Math.abs(p[i])<1e-8){if(q[i]<0)return false;continue}const r=q[i]/p[i];if(p[i]<0){if(r>hi)return false;if(r>lo)lo=r}else{if(r<lo)return false;if(r<hi)hi=r}}return hi>=lo&&hi>.012&&lo<.988}
-function turretPlatformBlocks(x1,y1,x2,y2){if(!M)return false;for(const p of M.pl||[])if(turretSegmentHitsRect(x1,y1,x2,y2,p[0],p[1],p[0]+p[2],p[1]+17))return true;for(const p of DY.pl||[])if(p.solid!==false&&turretSegmentHitsRect(x1,y1,x2,y2,p.x,p.y,p.x+p.w,p.y+(p.h||17)))return true;return false}
-function mkTurret(e,power,owner){const v=e.ev||{},mh=Math.round(100*(v.tHp||1));return{x:cl(e.x+e.f*48,28,W-28),y:e.y,tm:e.tm,hp:mh,mh,cd:.32,range:Math.min(480,410*(v.tRange||1)),dmg:17*(power||1)*(v.tDm||1),rate:v.tRate||1,decM:v.tDec||1,repA:v.tRep||0,evoAdj:v.tEvo||0,angle:e.f>0?0:Math.PI,c:owner?'#8ce5ff':e.c,src:e,isTur:1,kind:'g',kills:0,w:34,h:36,fl:0,ownerSlime:owner||null,born:G.t,rep:0}}
-function placeTurret(e,power,owner){if(!e||!e.og||Math.abs(e.vy||0)>45)return false;for(const t of TUR)if(t.src===e&&t.hp>0)t.hp=0;TUR.push(mkTurret(e,power,owner));return true}   // одна турель, только на твёрдой поверхности
+function mkTurret(e,power,owner){const v=e.ev||{},mh=Math.round(74*(v.tHp||1));return{x:cl(e.x+e.f*48,28,W-28),y:e.y,tm:e.tm,hp:mh,mh,cd:.2,range:390*(v.tRange||1),dmg:14*(power||1)*(v.tDm||1),rate:v.tRate||1,decM:v.tDec||1,repA:v.tRep||0,evoAdj:v.tEvo||0,angle:e.f>0?0:Math.PI,c:owner?'#8ce5ff':e.c,src:e,isTur:1,kind:v.tKind||'g',kills:0,w:34,h:36,fl:0,ownerSlime:owner||null,born:G.t,rep:0}}
+function placeTurret(e,power,owner){for(const t of TUR)if(t.src===e&&t.hp>0)t.hp=0;TUR.push(mkTurret(e,power,owner));return true}   // у инженера только одна турель
+function lineBlocked(x1,y1,x2,y2){const sol=[];for(const p of M.pl)sol.push([p[0],p[1],p[2]]);for(const p of DY.pl)if(p.solid)sol.push([p.x,p.y,p.w]);
+ for(const[px,py,pw]of sol){const lo=Math.min(y1,y2),hi=Math.max(y1,y2);if(hi<py||lo>py+17)continue;const dy=y2-y1;
+  if(Math.abs(dy)<1){if(Math.max(x1,x2)>px&&Math.min(x1,x2)<px+pw)return true;continue}
+  for(const tt of[(py-y1)/dy,(py+17-y1)/dy])if(tt>=0&&tt<=1){const x=x1+(x2-x1)*tt;if(x>px&&x<px+pw)return true}}return false}
+function nearX(spread){const al=ents.filter(e=>e.pi!=null&&e.hp>0);if(!al.length)return null;return al[R()*al.length|0].x}
+function spawnX(top){const px=nearX();if(px==null)return top?60+R()*(W-120):R()<.5?24:W-24;return top?cl(px+(R()-.5)*1500,60,W-60):cl(px+(R()<.5?-1:1)*(620+R()*520),24,W-24)}
+function itemX(){const px=nearX();return px==null?60+R()*(W-120):cl(px+(R()-.5)*1700,80,W-80)}
 function hitTur(t,d,s){if(t.hp<=0||d<=0)return;t.hp-=d;t.fl=.12;fx(t.x,t.y-18,4,'#cbd2df',150);if(R()<.6)TX.push({x:t.x+(R()-.5)*16,y:t.y-48,t:'-'+Math.round(d),l:.55,c:'#ffd0a0'})}
-function turretKill(t){if(!TUR.includes(t)||t.hp<=0)return;t.kills=(t.kills||0)+1;
- if(t.kills>30+(t.evoAdj||0)&&t.kind=='g'){t.kind=R()<.5?'e':'r';t.mh=130;t.hp=t.mh;fx(t.x,t.y-20,30,t.kind=='e'?'#63eaff':'#ffb347',380);RG.push({x:t.x,y:t.y-20,l:.4,big:1});G.sh=Math.max(G.sh,8);TX.push({x:t.x,y:t.y-60,t:t.kind=='e'?'ЭВОЛЮЦИЯ: ЭЛЕКТРО-ТУРЕЛЬ!':'ЭВОЛЮЦИЯ: РАКЕТНАЯ ТУРЕЛЬ!',l:1.6,c:t.kind=='e'?'#8feeff':'#ffc170'})}}
-function zTgt(e){const t=near(e),hunt=zombieCanClimb(e)?.78:.12;let best=t?verticalTargetCost(e,t,hunt):1e9,r=t;
- for(const u of TUR){if(u.tm==e.tm||u.hp<=0)continue;const d=verticalTargetCost(e,u,.08)*.72;if(d<best){best=d;r=u}}return r}
+function turretKill(t){if(!TUR.includes(t)||t.hp<=0)return;t.kills=(t.kills||0)+1}
+function zTgt(e){const t=near(e);let best=t?Math.abs(t.x-e.x)+Math.abs(t.y-e.y)*.6:1e9,r=t;
+ for(const u of TUR){if(u.tm==e.tm||u.hp<=0)continue;const d=(Math.abs(u.x-e.x)+Math.abs(u.y-e.y)*.6)*.72;if(d<best){best=d;r=u}}return r}
 function updTurrets(dt){
- for(const t of TUR){t.cd-=dt;t.fl=Math.max(0,t.fl-dt);
+ for(const t of TUR){if(t.totem){totemTick(t,dt);continue}t.cd-=dt;t.fl=Math.max(0,t.fl-dt);
   const eng=ents.some(o=>o.hp>0&&CH[o.ch].engineer&&o.tm==t.tm&&Math.hypot(o.x-t.x,o.y-o.h*.5-(t.y-18))<170);t.rep=eng?1:0;
-  const dl=eng?-Math.max(.6,2*(t.decM||1)-(t.repA||0)):-5*(t.decM||1);
+  let dl=eng?(t.repA||0)-2*(t.decM||1):-5*(t.decM||1);if(eng)dl=Math.min(dl,-.6);   // без инженера −5/с, с инженером −2/с, но не вечно
   t.hp=Math.min(t.mh,t.hp+dl*dt);
   if(dl>0&&R()<dt*6)PT.push({x:t.x+(R()-.5)*28,y:t.y-12,vx:0,vy:-55,g:-30,l:.6,c:'#7ee08a',r:2.2});
   let target=null,best=t.range;
-  for(const o of ents){if(o.hp<=0||o.tm==t.tm||o.bat>0)continue;const ty=o.y-o.h*.55-(t.y-22),d=Math.hypot(o.x-t.x,ty);if(d<best&&!turretPlatformBlocks(t.x,t.y-22,o.x,o.y-o.h*.55)){best=d;target=o}}
+  for(const o of ents){if(o.hp<=0||o.tm==t.tm||o.bat>0)continue;const d=Math.hypot(o.x-t.x,o.y-o.h*.55-(t.y-22));if(d<best&&!lineBlocked(t.x,t.y-22,o.x,o.y-o.h*.55)){best=d;target=o}}
   if(target){const dx=target.x-t.x,dy=target.y-target.h*.55-(t.y-22);t.angle=Math.atan2(dy,dx);
    if(t.cd<=0){const d=Math.max(1,Math.hypot(dx,dy)),mx=t.x+Math.cos(t.angle)*18,my=t.y-22+Math.sin(t.angle)*18,rt=t.rate||1;
-    if(t.kind=='e'){t.cd=1.15/rt;chainBolt(t,target,t.dmg*.95,null,{ox:mx,oy:my,n:4,range:175,fall:.85})}
-    else if(t.kind=='r'){t.cd=2.25/rt;pr({x:mx,y:my,vx:dx/d*360,vy:dy/d*360,dm:t.dmg*1.6,tm:t.tm,t:'r',col:'#ffb347',src:t,life:3.4,turretShot:1})}
-    else{t.cd=.62/rt;pr({x:mx,y:my,vx:dx/d*560,vy:dy/d*560,dm:t.dmg,tm:t.tm,t:'b',col:'#8ce5ff',life:1.35,src:t,turretShot:1})}
+    if(t.kind=='e'){t.cd=.9/rt;chainBolt(t,target,t.dmg*.95,null,{ox:mx,oy:my,n:3,minN:3,range:190,fall:.78})}
+    else if(t.kind=='r'){t.cd=1.7/rt;pr({x:mx,y:my,vx:dx/d*470,vy:dy/d*470,dm:t.dmg*1.6,tm:t.tm,t:'r',col:'#ffb347',src:t,life:3})}
+    else{t.cd=.5/rt;pr({x:mx,y:my,vx:dx/d*790,vy:dy/d*790,dm:t.dmg,tm:t.tm,t:'b',col:'#8ce5ff',life:1.35,src:t})}
     fx(mx,my,5,t.kind=='e'?'#63eaff':t.kind=='r'?'#ffb347':'#8ce5ff',110)}}}
- TUR=TUR.filter(t=>{if(t.hp>0)return 1;fx(t.x,t.y-14,26,'#ffb347',300);fx(t.x,t.y-14,12,'#8ce5ff',200);RG.push({x:t.x,y:t.y-14,l:.3});TX.push({x:t.x,y:t.y-52,t:'ТУРЕЛЬ РАЗРУШЕНА',l:1,c:'#ff9a6a'});return 0})}
+ TUR=TUR.filter(t=>{if(t.hp>0)return 1;fx(t.x,t.y-14,26,'#ffb347',300);fx(t.x,t.y-14,12,'#8ce5ff',200);RG.push({x:t.x,y:t.y-14,l:.3});TX.push({x:t.x,y:t.y-52,t:t.totem?'ТОТЕМ РАЗВЕЯН':'ТУРЕЛЬ РАЗРУШЕНА',l:1,c:'#ff9a6a'});return 0})}
 
 /* ---------- БАРЬЕР ШТУРМОВИКА ---------- */
 function mkWall(e){const v=e.ev||{},hp=Math.round(16*(v.wHp||1));return{x:cl(e.x,130,W-130),y:cl(e.y-142,150,GY-95),bottom:e.y,tm:e.tm,src:e,hp,max:hp,age:0,dec:v.wDec||1}}
@@ -148,7 +152,7 @@ function hzBolt(h,dt){if(h.t<h.wt||h.done)return;h.done=1;h.dead=1;
 /* ---------- ПАДАЮЩИЕ ПРЕДМЕТЫ: бочки, генераторы, баллоны, мины ---------- */
 const OBT={barrel:{n:'Бензобак',w:34,h:46,hp:26},gen:{n:'Генератор',w:54,h:44,hp:42},cryo:{n:'Крио-баллон',w:30,h:56,hp:22},mine:{n:'Мина',w:28,h:12,hp:1}};
 function spawnProp(k,x,y,ex){const t=OBT[k],o=Object.assign({k,x,y,vx:0,vy:0,w:t.w,h:t.h,hp:t.hp,mh:t.hp,fl:0,age:0,og:0,tm:null,src:null,aid:null,dead:0,fell:0},ex||{});OB.push(o);return o}
-function propDrop(){const ks=['barrel','barrel','barrel','gen','gen','cryo'];spawnProp(ks[R()*ks.length|0],120+R()*(W-240),-80,{fell:1})}
+function propDrop(){const ks=['barrel','barrel','barrel','gen','gen','cryo'];spawnProp(ks[R()*ks.length|0],cl(itemX(),120,W-120),-80,{fell:1})}
 function damageProp(o,d,src,aid,kx){if(o.dead)return;o.hp-=d;o.fl=.12;if(src){o.src=credOf(src);if(aid!=null)o.aid=aid}o.vx+=(kx||0)*.25;
  fx(o.x,o.y-o.h*.5,3,'#ffe0a8',170);if(o.k=='gen'&&R()<.5)ZP.push({x1:o.x,y1:o.y-o.h,x2:o.x+(R()-.5)*60,y2:o.y-o.h-20-R()*30,life:.12,c:'#7fe8ff'});if(o.hp<=0)explodeProp(o)}
 function explodeProp(o){if(o.dead)return;o.dead=1;const x=o.x,y=o.y-o.h*.5,src=o.src,tm=src&&src.tm!=null?src.tm:(o.tm!=null?o.tm:null),aid=o.aid,ztm=tm==null?-1:tm;
@@ -167,11 +171,11 @@ function propMelee(e,reach,rn,dm){let n=0;for(const o of OB){if(o.dead||(o.k=='m
 function updOB(dt){
  for(const o of OB){o.age+=dt;o.fl=Math.max(0,o.fl-dt);
   if(o.stand&&o.og&&o.stand.solid){o.x+=o.stand.dx;o.y+=o.stand.dy}
-  const py=o.y;o.vy=Math.min(1100,o.vy+1500*dt);o.y+=o.vy*dt;o.x=cl(o.x+o.vx*dt,16,W-16);o.vx*=Math.max(0,1-dt*(o.og?4:.6));
+  const py=o.y;o.vy=Math.min(o.fell?330:1100,o.vy+1500*dt);o.y+=o.vy*dt;o.x=cl(o.x+o.vx*dt,16,W-16);o.vx*=Math.max(0,1-dt*(o.og?4:.6));
   const was=o.og;o.og=0;o.stand=null;const s=propSurface(o,py);
   if(s!=null){const imp=o.vy;o.y=s;o.vy=0;o.og=1;
-   if(!was&&imp>380){fx(o.x,o.y,8,'#d8c7a8',160);if(o.fell&&imp>600){G.sh=Math.max(G.sh,7);RG.push({x:o.x,y:o.y,l:.25});for(const e of ents)if(e.hp>0&&Math.abs(e.x-o.x)<o.w/2+e.w/2&&e.y>py-10&&e.y-e.h<o.y)hit(e,24,null,0,0,1);o.fell=0}}}
-  if(o.k=='mine'){if(o.age>30)o.dead=1;if(o.og&&o.age>.9)for(const e of ents)if(e.hp>0&&e.tm!=o.tm&&Math.abs(e.x-o.x)<48&&Math.abs(e.y-o.y)<56){explodeProp(o);break}}
+   if(!was&&imp>200){fx(o.x,o.y,8,'#d8c7a8',160);if(o.fell&&imp>250){G.sh=Math.max(G.sh,7);RG.push({x:o.x,y:o.y,l:.25});for(const e of ents)if(e.hp>0&&Math.abs(e.x-o.x)<o.w/2+e.w/2&&e.y>py-10&&e.y-e.h<o.y)hit(e,24,null,0,0,1);o.fell=0}}}
+  if(o.k=='mine'){if(o.age>30)o.dead=1;if(o.og&&o.age>1.2)for(const e of ents)if(e.hp>0&&e.tm!=o.tm&&Math.abs(e.x-o.x)<48&&Math.abs(e.y-o.y)<56){explodeProp(o);break}}
   else if(o.k=='gen'&&o.hp<o.mh*.6&&R()<dt*8)ZP.push({x1:o.x,y1:o.y-o.h,x2:o.x+(R()-.5)*50,y2:o.y-o.h-14-R()*20,life:.1,c:'#7fe8ff'});
   else if(o.k=='barrel'&&o.hp<o.mh*.6&&R()<dt*14)PT.push({x:o.x+(R()-.5)*16,y:o.y-o.h,vx:(R()-.5)*20,vy:-60,g:-20,l:.5,c:'#777',r:3})}
  OB=OB.filter(o=>!o.dead);const big=OB.filter(o=>o.k!='mine');if(big.length>5){big[0].dead=1;OB=OB.filter(o=>!o.dead)}}
@@ -211,5 +215,5 @@ function ixUpd(e,dt){
  e.tpc=Math.max(0,(e.tpc||0)-dt);e.tpad=Math.max(0,(e.tpad||0)-dt);
  if(e.og&&!e.B&&e.tpad<=0)for(const q of DY.pads)if(q.k=='tramp'&&Math.abs(e.x-q.x)<q.w/2&&Math.abs(e.y-q.y)<6){e.vy=-q.pw*Math.sqrt(M.gv||1);e.og=0;e.tpad=.3;q.a=1;e.vx*=1.1;fx(q.x,q.y-6,14,'#ff7a8a',260);fx(e.x,e.y,8,'#fff',160);if(e.pi!=null)G.sh=Math.max(G.sh,3);break}
  if(e.og&&!e.stand)for(const c of DY.pads)if(c.k=='conv'&&e.x>c.x&&e.x<c.x+c.w&&Math.abs(e.y-c.y)<3){e.x=cl(e.x+c.dir*c.sp*dt,14,W-14);break}
- if(e.tpc<=0&&!e.B&&DY.tp.length)for(const t of DY.tp){if(Math.abs(e.x-t.x)<24&&Math.abs(e.y-t.y)<28){const o=DY.tp.find(q=>q.id==t.id&&q!==t);if(!o)break;fx(t.x,t.y-30,16,t.c,300);e.x=o.x;e.y=o.y;e.vy=Math.min(e.vy,0);e.tpc=1.3;e.aiPlatform=null;e.navC=null;fx(o.x,o.y-30,16,o.c,300);TX.push({x:o.x,y:o.y-80,t:'ТЕЛЕПОРТ',l:.6,c:t.c});break}}}
+ if(e.tpc<=0&&!e.B&&DY.tp.length)for(const t of DY.tp){if(Math.abs(e.x-t.x)<24&&Math.abs(e.y-t.y)<28){const o=DY.tp.find(q=>q.id==t.id&&q!==t);if(!o)break;fx(t.x,t.y-30,16,t.c,300);e.x=o.x;e.y=o.y;e.vy=Math.min(e.vy,0);e.tpc=2;e.aiPlatform=null;e.navC=null;fx(o.x,o.y-30,16,o.c,300);TX.push({x:o.x,y:o.y-80,t:'ТЕЛЕПОРТ',l:.6,c:t.c});break}}}
 function ixProj(p){if(!DY.tp.length||p.tpc>0)return;for(const t of DY.tp)if(Math.hypot(p.x-t.x,p.y-(t.y-30))<30){const o=DY.tp.find(q=>q.id==t.id&&q!==t);if(!o)return;p.x=o.x;p.y=o.y-30;p.tpc=.4;fx(o.x,o.y-30,6,o.c,200);return}}
