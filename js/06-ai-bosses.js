@@ -40,14 +40,14 @@ function bossContactTick(e,t,dt,rate,slow,rage,lv){
  e.contactCd=Math.max(0,(e.contactCd||0)-dt*rate*slow);
  if(e.contactWindup>0){
   e.contactWindup=Math.max(0,e.contactWindup-dt*slow);e.in.l=0;e.in.r=0;e.vx*=Math.max(0,1-dt*9);
-  if(e.tel&&e.tel.k==='swing'){e.tel.x=e.x+e.contactDir*18;e.tel.y=e.y-e.h*.54;e.tel.p=1-e.contactWindup/(e.contactWindupMax||.34)}
+  if(e.tel&&e.tel.k==='swing'){e.tel.x=e.x+e.contactDir*18;e.tel.y=e.y-e.h*.54;e.tel.p=1-e.contactWindup/(e.contactWindupMax||.68)}
   if(e.contactWindup<=0){const target=e.contactTarget;e.tel=null;if(target&&target.hp>0){const dx=target.x-e.x,dy=(target.y-target.h*.5)-(e.y-e.h*.5),reach=118+(target.w||30)*.45;if(Math.abs(dx)<=reach&&Math.abs(dy)<125){const dir=Math.sign(dx)||e.f;hit(target,bossDamage(rage?29:22),e,dir*(rage?520:430),0,0);if(!target.B)target.stun=Math.max(target.stun||0,.16);animeT('slash',target.x,target.y-target.h*.5,e.c,{a:dir>0?0:Math.PI,r:88,d:.32});fx(target.x,target.y-target.h*.5,16,e.c,260);G.sh=Math.max(G.sh,7);TX.push({x:target.x,y:target.y-target.h-20,t:'УДАР БОССА',l:.55,c:'#ff6475'})}else TX.push({x:e.x,y:e.y-e.h-20,t:'ПРОМАХ',l:.45,c:'#d4d8e6'})}e.contactTarget=null;e.contactCd=rage?1.05:1.45}
   return 1;
  }
  if(e.atk||(e.rushT||0)>0||e.contactCd>0||!t)return 0;
  const dx=t.x-e.x,dy=(t.y-t.h*.5)-(e.y-e.h*.5),reach=118+(t.w||30)*.45;
  if(Math.abs(dx)>reach||Math.abs(dy)>125)return 0;
- e.contactTarget=t;e.contactWindup=rage ? .28 : .36;e.contactWindupMax=e.contactWindup;e.contactDir=Math.sign(dx)||e.f;e.in.l=0;e.in.r=0;
+ e.contactTarget=t;e.contactWindup=rage ? .52 : .68;e.contactWindupMax=e.contactWindup;e.contactDir=Math.sign(dx)||e.f;e.in.l=0;e.in.r=0;
  e.tel={k:'swing',x:e.x+e.contactDir*18,y:e.y-e.h*.54,dir:e.contactDir,w:reach+28,h:126,p:0,quick:1};return 1;
 }
 function bossAI(e,dt){

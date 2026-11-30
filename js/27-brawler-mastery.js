@@ -98,5 +98,5 @@
   window.sa32ResolveBrawlerDash=sa32ResolveBrawlerDash;
 
   const _sa32Rs=rs;
-  rs=function(){_sa32Rs();const el=$('sb');if(!el||el.querySelector('.sa32-mastery-entry'))return;const count=S.t3?3:2;const row='<div class="sa32-mastery-entry"><b>Мастерство оружия</b>'+Array.from({length:count},(_,i)=>'<button class="ch s" onclick="sa32OpenMastery('+i+')">Игрок '+(i+1)+' · '+sa32MasterySummary(i)+'</button>').join('')+'</div>';const bar=el.querySelector('.bar');if(bar)bar.insertAdjacentHTML('beforebegin',row);else el.insertAdjacentHTML('beforeend',row)};
+  rs=function(){_sa32Rs();const el=$('sb');if(!el||el.querySelector('.sa32-mastery-entry'))return;const count=S.t3?3:2;const row='<div class="sa32-mastery-entry"><b>Мастерство</b><button class="ch s" onclick="sa32OpenMastery(0)">Открыть мастерство оружия</button></div>';const bar=el.querySelector('.bar');if(bar)bar.insertAdjacentHTML('beforebegin',row);else el.insertAdjacentHTML('beforeend',row)};
 })();
