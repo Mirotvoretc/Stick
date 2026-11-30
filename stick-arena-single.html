@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f1320"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Stick Arena 3.4</title>
+<title>Stick Arena 3.5</title>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Neucha&display=swap" rel="stylesheet">
 <style>
 /* Stick Arena — arena desk / broadcast interface */
@@ -570,6 +570,27 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1) brightness(
   .mc,.pn,.wc,.bt,.ch,.tcb{transition:none!important}
 }
 
+/* Cooperative class links: compact pair-first layout, no generic player labels. */
+.sa30-coop{margin-top:22px;padding-top:16px;border-top:1px solid rgba(142,164,153,.22)}
+.sa30-coop>h2{margin:0 0 7px!important;font:800 16px/1.2 var(--body);letter-spacing:.08em;color:#e8dfc7}
+.sa30-coop-intro{max-width:760px;margin:0 0 13px;color:#aabbb2;font-size:12px;line-height:1.55}
+.sa30-coop-card{display:flex;flex-direction:column;gap:7px;min-height:220px;padding:14px;border-color:#3a5150;background:linear-gradient(155deg,#1d302e,#142321 72%)}
+.sa30-coop-card::before{background:linear-gradient(90deg,#c7a86c,#658d7c 65%,transparent)}
+.sa30-coop-card.own{border-color:#b99a5b;background:linear-gradient(155deg,#383322,#1a2924 78%);box-shadow:inset 0 0 0 1px rgba(223,190,118,.13),0 8px 22px rgba(0,0,0,.16)}
+.sa30-coop-card.lock{opacity:.82;filter:none}
+.sa30-coop-pair{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 1px}
+.sa30-coop-pair span{padding:5px 9px;border:1px solid rgba(177,196,177,.2);border-radius:6px;background:rgba(7,15,14,.32);color:#e6e9dc;font-size:11px;font-weight:800}
+.sa30-coop-pair i{color:#d8b96f;font:700 13px var(--body);font-style:normal}
+.sa30-coop-card .evu{margin:0;color:#bdc9bd;font-size:12px;line-height:1.5}
+.sa30-coop-card .evd{margin:0;color:#899e92;font-size:10px}
+.sa30-coop-skill{margin:auto 0 0;padding-top:8px;border-top:1px solid rgba(154,177,157,.15);color:#9eafa2;font-size:10px}
+.sa30-coop-skill b{color:#e6d09b;font-size:11px}
+.sa30-coop-card button{margin-top:2px;min-height:38px}
+.sa32-mastery-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #354c4f;border-radius:9px;background:#142226}
+.sa32-mastery-entry>b{color:#e9d8a9;font-size:12px;letter-spacing:.04em}
+.sa32-mastery-entry button{min-height:36px;padding:7px 13px}
+@media(max-width:620px){.sa30-coop-card{min-height:0}.sa30-coop-intro{font-size:11px}.sa32-mastery-entry{align-items:stretch;flex-direction:column}.sa32-mastery-entry button{width:100%}}
+
 </style>
 </head><body>
 
@@ -966,14 +987,14 @@ function bossContactTick(e,t,dt,rate,slow,rage,lv){
  e.contactCd=Math.max(0,(e.contactCd||0)-dt*rate*slow);
  if(e.contactWindup>0){
   e.contactWindup=Math.max(0,e.contactWindup-dt*slow);e.in.l=0;e.in.r=0;e.vx*=Math.max(0,1-dt*9);
-  if(e.tel&&e.tel.k==='swing'){e.tel.x=e.x+e.contactDir*18;e.tel.y=e.y-e.h*.54;e.tel.p=1-e.contactWindup/(e.contactWindupMax||.34)}
+  if(e.tel&&e.tel.k==='swing'){e.tel.x=e.x+e.contactDir*18;e.tel.y=e.y-e.h*.54;e.tel.p=1-e.contactWindup/(e.contactWindupMax||.68)}
   if(e.contactWindup<=0){const target=e.contactTarget;e.tel=null;if(target&&target.hp>0){const dx=target.x-e.x,dy=(target.y-target.h*.5)-(e.y-e.h*.5),reach=118+(target.w||30)*.45;if(Math.abs(dx)<=reach&&Math.abs(dy)<125){const dir=Math.sign(dx)||e.f;hit(target,bossDamage(rage?29:22),e,dir*(rage?520:430),0,0);if(!target.B)target.stun=Math.max(target.stun||0,.16);animeT('slash',target.x,target.y-target.h*.5,e.c,{a:dir>0?0:Math.PI,r:88,d:.32});fx(target.x,target.y-target.h*.5,16,e.c,260);G.sh=Math.max(G.sh,7);TX.push({x:target.x,y:target.y-target.h-20,t:'УДАР БОССА',l:.55,c:'#ff6475'})}else TX.push({x:e.x,y:e.y-e.h-20,t:'ПРОМАХ',l:.45,c:'#d4d8e6'})}e.contactTarget=null;e.contactCd=rage?1.05:1.45}
   return 1;
  }
  if(e.atk||(e.rushT||0)>0||e.contactCd>0||!t)return 0;
  const dx=t.x-e.x,dy=(t.y-t.h*.5)-(e.y-e.h*.5),reach=118+(t.w||30)*.45;
  if(Math.abs(dx)>reach||Math.abs(dy)>125)return 0;
- e.contactTarget=t;e.contactWindup=rage ? .28 : .36;e.contactWindupMax=e.contactWindup;e.contactDir=Math.sign(dx)||e.f;e.in.l=0;e.in.r=0;
+ e.contactTarget=t;e.contactWindup=rage ? .52 : .68;e.contactWindupMax=e.contactWindup;e.contactDir=Math.sign(dx)||e.f;e.in.l=0;e.in.r=0;
  e.tel={k:'swing',x:e.x+e.contactDir*18,y:e.y-e.h*.54,dir:e.contactDir,w:reach+28,h:126,p:0,quick:1};return 1;
 }
 function bossAI(e,dt){
@@ -1455,7 +1476,7 @@ function kb(i){const p=S.p[i];return `<div class="ks">${ACT.map(a=>{const on=rb&
 function rs(){saveS();thumbs();S.p.forEach((p,i)=>{if(!CH[p.ch]||CH[p.ch].hide||(CH[p.ch].slime&&!slimeIsUnlocked(i)))p.ch=0});const v=['duel','v12','v22','swap','arsenal'].includes(S.mode),
  pn=i=>{const p=S.p[i];return `<div class="pn"><img class="pv" src="${pv(i)}"><div><h3>Игрок ${i+1}</h3><div class="sw">${COL.map((c,j)=>`<i class="${p.c==j?'on':''}" style="background:${c}" role="button" tabindex="0" aria-label="Цвет игрока ${i+1}: ${j+1}" aria-pressed="${p.c==j?'true':'false'}" onclick="S.p[${i}].c=${j};rs()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"></i>`).join('')}</div><div class="row">${CH.map((c,j)=>c.hide?'':c.slime&&!slimeIsUnlocked(i)?`<button class="ch s locked" disabled title="Убей 250 зомби суммарно или 15 одной атакой игроком ${i+1}">Слизь 🔒</button>`:c.slime&&p.ch!=j&&slimeBlocked(i)?`<button class="ch s locked" disabled title="На арене не больше двух Слизей">Слизь · занято 2/2</button>`:`<button class="ch s ${p.ch==j?'on':''}" onclick="S.p[${i}].ch=${j};rs()">${c.n}</button>`).join('')}</div><small>${CH[p.ch].d}</small>${CH.some(c=>c.slime)&&!slimeIsUnlocked(i)?`<small>Слизь: ${SLIME_KILLS[i]||0}/250 убийств ИЛИ 15 зомби одной атакой. Прогресс хранится отдельно для игрока ${i+1} в этом браузере.</small>`:''}${kb(i)}</div></div>`};
  $('sb').innerHTML=`<h2><b>1</b> Карты — выбери несколько, они будут меняться случайно</h2><div class="mg">${MP.map((m,j)=>`<div class="mc ${S.maps.includes(j)?'on':''}" role="button" tabindex="0" aria-pressed="${S.maps.includes(j)?'true':'false'}" aria-label="Карта: ${m.n}" onclick="tg(${j})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tg(${j})}"><img src="${TH[j]}"><span>${m.n}${m.ic?' · скользко':m.gv?' · лёгкая гравитация':''}</span></div>`).join('')}</div><h2><b>2</b> Режим</h2><div class="row">${Object.entries(MD).map(([k,n])=>`<button class="ch ${S.mode==k?'on':''}" onclick="S.mode='${k}';rs()">${n}</button>`).join('')}</div>${v?`<div class="row" style="margin-top:12px;align-items:center"><span>Раундов:</span>${[1,3,5,7].map(n=>`<button class="ch s ${S.rounds==n?'on':''}" onclick="S.rounds=${n};rs()">${n}</button>`).join('')}</div>`:''}${S.mode=='v12'?`<div class="row" style="margin-top:12px;align-items:center"><span>Бот помогает:</span>${[0,1].map(i=>`<button class="ch s ${(S.swap|0)==i?'on':''}" onclick="S.swap=${i};rs()">Игроку ${i+1}</button>`).join('')}</div>`:''}${['duel','zomb','boss','swap','arsenal','last'].includes(S.mode)?`<div class="row" style="margin-top:12px;align-items:center"><span>Третий игрок:</span><button class="ch s ${S.t3?'on':''}" onclick="S.t3=1;rs()">Вкл</button><button class="ch s ${S.t3?'':'on'}" onclick="S.t3=0;rs()">Выкл</button><small style="margin:0 0 0 6px">1 на 1 на 1; в зомби и боссе третий стоит в центре</small></div>`:''}<h2><b>3</b> Классы стикменов и клавиши</h2><div class="pg">${pn(0)}${pn(1)}${S.t3&&['duel','zomb','boss','swap','arsenal','last'].includes(S.mode)?pn(2):''}</div><h2><b>4</b> Эволюции и арена</h2><div class="row" style="align-items:center;margin-top:6px"><span>Эволюции классов:</span>${[0,1,2].slice(0,S.t3?3:2).map(i=>`<button class="ch s" onclick="evoOpen(${i})">Игрок ${i+1} · ${evoPts(i)} PTS</button>`).join('')}</div><div class="row" style="align-items:center;margin-top:8px"><span>Интерактивные платформы:</span><button class="ch s ${S.ix?'on':''}" onclick="S.ix=1;rs()">Вкл</button><button class="ch s ${S.ix?'':'on'}" onclick="S.ix=0;rs()">Выкл</button><small style="margin:0 0 0 6px">трамплины, телепорты, движущиеся и ломающиеся платформы, конвейеры</small></div><div class="row" style="align-items:center;margin-top:8px"><span>Падающие предметы:</span><button class="ch s ${S.props?'on':''}" onclick="S.props=1;rs()">Вкл</button><button class="ch s ${S.props?'':'on'}" onclick="S.props=0;rs()">Выкл</button><small style="margin:0 0 0 6px">бочки с бензином, генераторы, крио-баллоны — взрывай по врагам</small></div><div class="row" style="align-items:center;margin-top:8px"><span>Хаос:</span><button class="ch s ${S.chaos?'on':''}" onclick="S.chaos=1;rs()">Вкл</button><button class="ch s ${S.chaos?'':'on'}" onclick="S.chaos=0;rs()">Выкл</button><small style="margin:0 0 0 6px">модификатор: случайное событие каждые 30–45 секунд</small></div>${S.mode=='boss'?`<div class="row" style="align-items:center;margin-top:8px"><span>Босс:</span><button class="ch s ${S.boss<0?'on':''}" onclick="S.boss=-1;rs()">По порядку</button>${BOSS_TYPES.map((b,j)=>`<button class="ch s ${S.boss==j?'on':''}" onclick="S.boss=${j};rs()">${b.n}</button>`).join('')}</div>`:''}<div class="row" style="align-items:center;margin-top:8px"><span>Контракты:</span>${CONTRACTS.map(c=>`<button class="ch s ${S.ct.includes(c.id)?'on':''}" title="${c.d}" onclick="toggleCt('${c.id}')">${c.n}</button>`).join('')}</div>${S.ct.length?`<small>${S.ct.map(id=>{const c=CONTRACTS.find(x=>x.id==id);return c.n+': '+c.d}).join(' · ')} — награда: убийства считаются для PTS ×${(1+S.ct.reduce((a,id)=>a+CONTRACTS.find(x=>x.id==id).mul,0)).toFixed(2)}</small>`:'<small>Риск ради награды: чем больше контрактов, тем быстрее копятся PTS эволюций.</small>'}<div class="row" style="align-items:center;margin-top:8px"><span>Графика:</span><button class="ch s ${S.gfx==0?'on':''}" onclick="S.gfx=0;perfReset();rs()">Авто</button><button class="ch s ${S.gfx==1?'on':''}" onclick="S.gfx=1;perfReset();rs()">Макс</button><button class="ch s ${S.gfx==2?'on':''}" onclick="S.gfx=2;perfReset();rs()">Лёгкая</button><span style="margin-left:10px">FPS:</span><button class="ch s ${S.fps?'on':''}" onclick="S.fps=1;rs()">Показать</button><button class="ch s ${S.fps?'':'on'}" onclick="S.fps=0;rs()">Скрыть</button></div><div class="row" style="margin-top:14px;align-items:center"><span>Эффекты:</span><button class="ch s ${S.soft?'':'on'}" onclick="S.soft=0;rs()">Полные</button><button class="ch s ${S.soft?'on':''}" onclick="S.soft=1;rs()">Мягкие (меньше вспышек и тряски)</button></div>${IS_TOUCH?`<h2><b>5</b> Телефон</h2><div class="row"><button class="ch s ${S.phone?'on':''}" onclick="S.phone=1;fit();tcShow();rs()">Сенсор: вкл</button><button class="ch s ${S.phone?'':'on'}" onclick="S.phone=0;fit();tcShow();rs()">Сенсор: выкл</button><button class="ch s" onclick="tcEdit(1)">Настроить кнопки</button></div><small>В режиме телефона играет Игрок 1, остальные места занимают боты. Вверх на джойстике — прыжок (держишь — прыгает снова), два быстрых рывка вверх — двойной прыжок.</small>`:''}<div class="bar"><button class="bt" onclick="show('menu')">Назад</button><button class="bt big" onclick="play()">В БОЙ!</button></div>`}
-function hlp(){if(cur!='help')hf=cur;$('hb').innerHTML=`<h2>Клавиши: нажми на кнопку, потом на нужную клавишу</h2><div class="pg">${[0,1,2].map(i=>`<div class="pn" style="display:block"><h3>Игрок ${i+1}</h3>${kb(i)}</div>`).join('')}</div><h2>Классы и способности</h2><p>Инженер ставит одну турель на земле или платформе (способность рядом с живой турелью чинит её на 30, перезарядка 20 с; 74 прочности: без инженера рядом она теряет 5/с, рядом с ним — 2/с; сквозь платформы не стреляет; враги атакуют её; тип турели — электро или ракетная — открывается в эволюциях). Дуэлянт включает парирование и метит до трёх врагов. Штурмовик создаёт барьер: враги и их пули не проходят и могут его ломать, союзники проходят свободно. Акробат при прыжке с земли отскакивает вперёд, туда куда смотрит. Рукопашник не подбирает оружие, получает на 75% меньше отталкивания. Базовый шанс крита — 25%; потеря HP постепенно добавляет до +20 п.п., каждый крит подряд добавляет ещё +2 п.п. Второй крит подряд даёт ×3,6, третий ×4,2 и далее до ×6. Некритичный удар сбрасывает серию. Способность — направленный рывок в одну цель: при попадании создаёт волну позади неё, которая отталкивает и оглушает врагов вокруг на 0,7 с. Киллер (хардкор): способность запускает шкалу над ближайшим врагом. Первая зона занимает 75% шкалы и наносит 5 урона; дальше ширина — 65%, 35%, 10% и постепенно до минимума 2%, а урон каждого точного удара растёт ×1,67. Промах сбрасывает серию, оглушает на 1 с и даёт перезарядку 15 с. Слизь открывается за 250 убийств зомби суммарно или 15 зомби одной атакой; на арене не больше двух слизей; копирует недавние способности и оружие, кулдаун копии зависит от её силы; чтобы возродиться при множителе ×3,5, нужно нажать способность.</p><h2>Шаман, Стрелок, Бард, мастерство, элиты</h2><p>Шаман ставит до двух тотемов: круглая зона в 2D имеет радиус 345 и одинаково действует по горизонтали и вертикали; тотемы жизни не складывают лечение. Стрелок бьёт сильнее по дальним целям, а «Фокус» усиливает урон и даёт пробивание. Бард запускает ритм из трёх нажатий: два точных удара дают союзникам +10% урона и скорости, три — +15% на 9 секунд. Мастерство оружия растёт от нанесённого урона и убийств (I–V): до +22% урона, до −12% к перезарядке, до +25% патронов. Элитные зомби получают приставку: огненный, ледяной, вампирный, взрывной, щитовой или проворный.</p><h2>Режимы и контракты</h2><p>Выживание: волны без передышки, мёртвых не возвращает ничто, кроме перка «Сердце»; после каждой волны с неба падают перки (HP, урон, скорость…), считаются очки и рекорд. Контракты — добровольные усложнения (враги крепче, меньше патронов, туман…): чем больше взято, тем быстрее копятся PTS эволюций. Хаос усиливает и боссов.</p><h2>Новое в арене</h2><p>Падающие бочки с бензином, генераторы и крио-баллоны — стреляй по ним рядом с врагами. Интерактивные платформы: трамплины, телепорты (стоят на платформах и на земле), движущиеся и ломающиеся платформы (заменяют обычные), конвейеры. Хаос (переключатель в настройках) — случайное событие каждые 30–45 секунд. Эволюции классов открываются за PTS: 1 PTS за каждые 50 убийств (меню → Эволюции). Электрическое оружие, зомби и боссы бьют цепной молнией по нескольким близким целям; грозовой тотем Шамана поражает до 3 целей. Поглотитель собирает души погибших и лечится ими.</p><h2>Оружие падает с неба — подбирай касанием</h2><small>Редкие предметы выпадают реже: радужная пушка — 3%, аптечка — 10%; миниган выпадает заметно реже бумеранга; Гравитационный коллапс — ровно 1% шанс. Клавиша способности указана в настройках; по умолчанию это G для первого, Shift для второго и U для третьего игрока.</small><div class="wg">${Object.values(WP).map(w=>`<div class="wc"><i class="dt" style="background:${w.c}"></i><b>${w.n}</b><small>${w.d}</small></div>`).join('')}</div><div class="bar"><span></span><button class="bt big" onclick="show('${hf}')">Готово</button></div>`;show('help')}
+function hlp(){if(cur!='help')hf=cur;$('hb').innerHTML=`<h2>Клавиши: нажми на кнопку, потом на нужную клавишу</h2><div class="pg">${[0,1,2].map(i=>`<div class="pn" style="display:block"><h3>Игрок ${i+1}</h3>${kb(i)}</div>`).join('')}</div><h2>Классы и способности</h2><p>Инженер ставит одну турель на земле или платформе (способность рядом с живой турелью чинит её на 30, перезарядка 20 с; 74 прочности: без инженера рядом она теряет 5/с, рядом с ним — 2/с; сквозь платформы не стреляет; враги атакуют её; тип турели — электро или ракетная — открывается в эволюциях). Дуэлянт включает парирование и метит до трёх врагов. Штурмовик создаёт барьер: враги и их пули не проходят и могут его ломать, союзники проходят свободно. Акробат при прыжке с земли отскакивает вперёд, туда куда смотрит. Рукопашник не подбирает оружие, получает на 75% меньше отталкивания. Базовый шанс крита — 25%; потеря HP постепенно добавляет до +20 п.п., каждый крит подряд добавляет ещё +2 п.п. Второй крит подряд даёт ×3,6, третий ×4,2 и далее до ×6. Некритичный удар сбрасывает серию. Способность — направленный рывок в одну цель: при попадании создаёт волну позади неё, которая отталкивает и оглушает врагов вокруг на 0,7 с. Киллер (хардкор): способность запускает шкалу над ближайшим врагом. Первая зона занимает 70% шкалы и наносит 5 урона; затем ширина уменьшается ступенями 55%, 40%, 25%, 10% и далее до минимума 2%, а урон каждого точного удара растёт ×1,67. Промах сбрасывает серию, оглушает на 1 с и даёт перезарядку 15 с. Слизь открывается за 250 убийств зомби суммарно или 15 зомби одной атакой; на арене не больше двух слизей; копирует недавние способности и оружие, кулдаун копии зависит от её силы; чтобы возродиться при множителе ×3,5, нужно нажать способность.</p><h2>Шаман, Стрелок, Бард, мастерство, элиты</h2><p>Шаман ставит до двух тотемов: круглая зона в 2D имеет радиус 345 и одинаково действует по горизонтали и вертикали; тотемы жизни не складывают лечение. Стрелок бьёт сильнее по дальним целям, а «Фокус» усиливает урон и даёт пробивание. Бард запускает ритм из трёх нажатий: два точных удара дают союзникам +10% урона и скорости, три — +15% на 9 секунд. Мастерство оружия растёт от нанесённого урона и убийств (I–V): до +22% урона, до −12% к перезарядке, до +25% патронов. Элитные зомби получают приставку: огненный, ледяной, вампирный, взрывной, щитовой или проворный.</p><h2>Режимы и контракты</h2><p>Выживание: волны без передышки, мёртвых не возвращает ничто, кроме перка «Сердце»; после каждой волны с неба падают перки (HP, урон, скорость…), считаются очки и рекорд. Контракты — добровольные усложнения (враги крепче, меньше патронов, туман…): чем больше взято, тем быстрее копятся PTS эволюций. Хаос усиливает и боссов.</p><h2>Новое в арене</h2><p>Падающие бочки с бензином, генераторы и крио-баллоны — стреляй по ним рядом с врагами. Интерактивные платформы: трамплины, телепорты (стоят на платформах и на земле), движущиеся и ломающиеся платформы (заменяют обычные), конвейеры. Хаос (переключатель в настройках) — случайное событие каждые 30–45 секунд. Эволюции классов открываются за PTS: 1 PTS за каждые 50 убийств (меню → Эволюции). Электрическое оружие, зомби и боссы бьют цепной молнией по нескольким близким целям; грозовой тотем Шамана поражает до 3 целей. Поглотитель собирает души погибших и лечится ими.</p><h2>Оружие падает с неба — подбирай касанием</h2><small>Редкие предметы выпадают реже: радужная пушка — 3%, аптечка — 10%; миниган выпадает заметно реже бумеранга; Гравитационный коллапс — ровно 1% шанс. Клавиша способности указана в настройках; по умолчанию это G для первого, Shift для второго и U для третьего игрока.</small><div class="wg">${Object.values(WP).map(w=>`<div class="wc"><i class="dt" style="background:${w.c}"></i><b>${w.n}</b><small>${w.d}</small></div>`).join('')}</div><div class="bar"><span></span><button class="bt big" onclick="show('${hf}')">Готово</button></div>`;show('help')}
 function rsOld(){const v=['duel','v12','v22','swap','arsenal'].includes(S.mode),
  pn=i=>{const p=S.p[i];return `<div class="pn"><h3>Игрок ${i+1} · ${i?'стрелки':'WASD'}</h3><div class="sw">${COL.map((c,j)=>`<i class="${p.c==j?'on':''}" style="background:${c}" role="button" tabindex="0" aria-label="Цвет игрока ${i+1}: ${j+1}" aria-pressed="${p.c==j?'true':'false'}" onclick="S.p[${i}].c=${j};rs()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"></i>`).join('')}</div><select onchange="S.p[${i}].ch=+this.value;rs()">${CH.map((c,j)=>`<option value="${j}" ${p.ch==j?'selected':''}>${c.n}</option>`).join('')}</select><small>${CH[p.ch].d}</small><div class="ks">${ACT.map(a=>{const on=rb&&rb[0]==i&&rb[1]==a[0];return `<button class="${on?'on':''}" onclick="rebind(${i},'${a[0]}')">${a[1]}: <b>${on?'нажми…':kn(p.k[a[0]])}</b></button>`}).join('')}</div></div>`};
  $('sb').innerHTML=`<h2>Режим</h2><div class="row">${Object.entries(MD).map(([k,n])=>`<button class="ch ${S.mode==k?'on':''}" onclick="S.mode='${k}';rs()">${n}</button>`).join('')}</div>${v?`<h2>Раундов (выигрывает большинство)</h2><div class="row">${[1,3,5,7].map(n=>`<button class="ch ${S.rounds==n?'on':''}" onclick="S.rounds=${n};rs()">${n}</button>`).join('')}</div>`:''}<h2>Карты: выбери несколько, они сменяются случайно</h2><div class="row">${MP.map((m,j)=>`<button class="ch ${S.maps.includes(j)?'on':''}" onclick="tg(${j})">${m.n}</button>`).join('')}</div><h2>Стикмены</h2><div class="row">${pn(0)}${pn(1)}</div><p class="row"><button class="bt" onclick="show('menu')">Назад</button><button class="bt" onclick="hlp()">Управление</button><button class="bt big" onclick="play()">В БОЙ</button></p>`}
@@ -2054,9 +2075,9 @@ function animeAbility(e){const c=CH[e.ch],x=e.x,y=e.y-e.h*.55;
    v2.7 — КЛАСС «КИЛЛЕР» (хардкор)
    250 HP, урон ×1.1. Способность — удар по метке с тайминг-шкалой.
    =================================================================== */
-CH.push({n:'Киллер',hp:250,sp:1.04,dm:1.1,killer:1,d:'ХАРДКОР: 250 HP. Способность — метка с таймингом. Начальная зона занимает 75% шкалы и наносит 5 урона; каждый точный удар увеличивает урон в 1,67 раза и сужает зону вплоть до 2%. Промах оглушает на 1 с и даёт перезарядку 15 с.'});
-const KB={w:112,h:12,base:.75};
-function killerZone(e){const st=e.kStreak||0,zs=[.75,.65,.56,.49,.43,.38,.34,.30,.27,.24,.21,.18,.16,.14,.12,.10,.08,.065,.05,.04,.03,.02];return Math.max(.02,Math.min(.75,zs[Math.min(st,zs.length-1)]*((e.ev&&e.ev.kz)||1)))}
+CH.push({n:'Киллер',hp:250,sp:1.04,dm:1.1,killer:1,d:'ХАРДКОР: 250 HP. Способность — метка с таймингом. Начальная зона занимает 70% шкалы и наносит 5 урона; каждый точный удар увеличивает урон в 1,67 раза и сужает зону вплоть до 2%. Промах оглушает на 1 с и даёт перезарядку 15 с.'});
+const KB={w:112,h:12,base:.70};
+function killerZone(e){const st=e.kStreak||0,zs=[.70,.55,.40,.25,.10,.07,.05,.035,.025,.02];return Math.max(.02,Math.min(.70,zs[Math.min(st,zs.length-1)]*((e.ev&&e.ev.kz)||1)))}
 function killerDamage(e){return Math.round(5*Math.pow(1.67,Math.min(30,e.kStreak||0))*((e.ev&&e.ev.kd)||1))}
 function killerTarget(e){let t=null,bd=900;for(const o of ents){if(o.hp<=0||o.tm==e.tm||o.bat>0||o.cl)continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd){bd=d;t=o}}return t}
 function killerPress(e){const K=e.kl;
@@ -2539,12 +2560,23 @@ setInterval(mastSave,5000);addEventListener('pagehide',mastSave);
 <script>
 /* Stick Arena 3.0 update layer */
 (()=>{
-  const SA30_COOP_COST=4;
+  const SA30_COOP_COST=5;
   const SA30_COOP={
-    guard:{name:'Клятва авангарда',ally:9,allyName:'Штурмовик',desc:'Вы и ближайший Штурмовик получаете на 12% меньше урона',def:.88},
-    tempo:{name:'Эхо гармонии',ally:16,allyName:'Бард',desc:'Вы и Бард быстрее перезаряжаете оружие на 12% и двигаетесь на 5% быстрее',cd:1.12,spd:1.05},
-    spirit:{name:'Связь духов',ally:14,allyName:'Шаман',desc:'Вы и Шаман наносите на 8% больше урона и лечитесь на 1,5 HP/с',dm:1.08,heal:1.5}
+    vanguard:{name:'Передний край',owner:'Штурмовик',ally:'Рукопашник',desc:'Оба получают на 18% меньше урона. При совместной способности — общий защитный импульс.',def:.82,skill:'ward'},
+    crossfire:{name:'Перекрёстный огонь',owner:'Стрелок',ally:'Инженер',desc:'Оба наносят на 18% больше урона. Совместная способность выпускает залп по ближайшим врагам.',dm:1.18,skill:'volley'},
+    bloodpact:{name:'Кровавый договор',owner:'Вампир',ally:'Берсерк',desc:'Оба восстанавливают 2 HP/с и наносят на 12% больше урона. Совместная способность создаёт кровавый взрыв.',dm:1.12,heal:2,skill:'blood'},
+    afterimage:{name:'Следом за тенью',owner:'Призрак',ally:'Дуэлянт',desc:'Оба быстрее двигаются на 12%, а перезарядка способности сокращается на 15%. Совместная способность даёт короткий двойной рывок.',spd:1.12,cd:1.15,skill:'dash'},
+    twinlink:{name:'Зеркальная связка',owner:'Двойник',ally:'Акробат',desc:'Оба наносят на 15% больше урона в воздухе и получают +10% скорости. Совместная способность создаёт отвлекающие копии.',dm:1.15,spd:1.10,skill:'decoy'},
+    lifeline:{name:'Линия спасения',owner:'Медик',ally:'Шаман',desc:'Оба получают на 15% меньше урона и лечатся на 2,5 HP/с. Совместная способность лечит союзников рядом.',def:.85,heal:2.5,skill:'heal'},
+    stormcall:{name:'Грозовой резонанс',owner:'Шаман',ally:'Бард',desc:'Оба наносят на 16% больше урона электричеством и получают +10% к скорости перезарядки.',dm:1.16,cd:1.10,skill:'storm'},
+    ironbeat:{name:'Железный ритм',owner:'Рукопашник',ally:'Бард',desc:'Оба получают +15% к урону. Рукопашник дополнительно получает +10% к сопротивлению отбрасыванию. Совместная способность усиливает команду.',dm:1.15,skill:'rally'},
+    huntmark:{name:'Метка добычи',owner:'Киллер',ally:'Стрелок',desc:'Оба наносят на 16% больше урона одной выбранной цели. Совместная способность помечает ближайших врагов.',dm:1.16,skill:'mark'},
+    siege:{name:'Осадный протокол',owner:'Инженер',ally:'Штурмовик',desc:'Турель и барьер получают на 35% больше прочности, оба владельца наносят на 10% больше урона. Совместная способность ремонтирует конструкции.',dm:1.10,skill:'repair'},
+    soulguard:{name:'Страж душ',owner:'Шаман',ally:'Вампир',desc:'Оба лечатся на 2 HP/с, а получаемый урон снижается на 12%. Совместная способность выпускает волну духов.',def:.88,heal:2,skill:'soul'},
+    laststand:{name:'Последний рубеж',owner:'Классик',ally:'Медик',desc:'Оба получают на 22% меньше урона. При совместной способности создаётся мощная зона восстановления.',def:.78,skill:'sanctuary'}
   };
+  const sa30ClassIndex=name=>CH.findIndex(c=>c.n===name);
+
 
   CH.push({n:'Бард',hp:285,sp:1.04,dm:1,bard:1,d:'285 HP. Способность начинает ритм из трёх ударов: нажимай способность в такт. Два точных попадания дают команде +10% урона и скорости, три — +15% на 9 секунд. Перезарядка 16 секунд.'});
   EVO[16]=mkEvo(
@@ -2554,6 +2586,7 @@ setInterval(mastSave,5000);addEventListener('pagehide',mastSave);
   );
   if(!Array.isArray(EVOS.coop))EVOS.coop=[null,null,null];
   try{const saved=JSON.parse(localStorage.getItem(EVO_KEY)||'null');if(saved&&Array.isArray(saved.coop))EVOS.coop=saved.coop.slice(0,3)}catch(e){}
+  EVOS.coop=EVOS.coop.map((id,i)=>{if(SA30_COOP[id])return id;if(['guard','tempo','spirit'].includes(id)){EVOS.spent[i]=Math.max(0,(EVOS.spent[i]||0)-4)}return null});evoSave();
 
   for(const key of Object.keys(EVO)){
     const D=EVO[key];
@@ -2620,7 +2653,7 @@ setInterval(mastSave,5000);addEventListener('pagehide',mastSave);
       if(owner.ch===10&&(!owner.og||(owner.acroAirDamageT||0)>0))dmg*=1.1;
       if((owner.stormBuffT||0)>0)dmg*=1.15;
       if((owner.bardBuffT||0)>0)dmg*=owner.bardBuffMul||1.1;
-      if(owner.coopDm)dmg*=owner.coopDm;
+      if(owner.coopDm)dmg*=owner.coopDm;if(owner.coopRallyT>0)dmg*=owner.coopRallyDm||1.28;
       if(owner.animeWakeT>0)dmg*=1.25;
       if(owner.ch===4){const clone=ents.find(x=>x.cl&&x.own===owner&&x.hp>0);if(clone&&Math.abs(owner.y-clone.y)<180&&Math.abs(o.y-owner.y)<180&&Math.abs(o.y-clone.y)<180&&(owner.x-o.x)*(clone.x-o.x)<0&&Math.abs(owner.x-o.x)<440&&Math.abs(clone.x-o.x)<440)dmg*=1.2}
     }
@@ -2640,7 +2673,60 @@ setInterval(mastSave,5000);addEventListener('pagehide',mastSave);
 
   function sa30BrawlerCrit(e){const streak=e.critStreak||0,hpRatio=e.mh>0?cl(e.hp/e.mh,0,1):1,lowHpBonus=(1-hpRatio)*.20,chance=Math.min(.8,.25+((e.ev&&e.ev.crit)||0)+streak*.02+lowHpBonus);if(R()<chance){e.critStreak=streak+1;const mult=1+Math.min(5,streak)*.2;e.brawlerCritMult=mult;if(streak>0)TX.push({x:e.x,y:e.y-e.h-39,t:'СЕРИЯ КРИТА ×'+mult.toFixed(1),l:.8,c:'#ffd166'});return true}e.critStreak=0;e.brawlerCritMult=1;return false}
 
-  function sa30CoopStats(e){const out={dm:1,cd:1,def:1,spd:1,heal:0};if(!e||e.pi==null||!Array.isArray(EVOS.coop))return out;const applied=new Set();for(const owner of ents){if(owner.hp<=0||owner.pi==null||owner.cl)continue;const id=EVOS.coop[owner.pi],cfg=SA30_COOP[id];if(!cfg)continue;let ally=null,nearest=390;for(const q of ents){if(q.hp<=0||q.pi==null||q.cl||q===owner||q.tm!==owner.tm||q.ch!==cfg.ally)continue;const d=Math.hypot(q.x-owner.x,q.y-q.h*.5-(owner.y-owner.h*.5));if(d<=nearest){nearest=d;ally=q}}if(!ally||(e!==owner&&e!==ally))continue;const pair=id+':'+Math.min(owner.pi,ally.pi)+':'+Math.max(owner.pi,ally.pi);if(applied.has(pair))continue;applied.add(pair);if(cfg.dm)out.dm=Math.max(out.dm,cfg.dm);if(cfg.cd)out.cd=Math.max(out.cd,cfg.cd);if(cfg.def)out.def=Math.min(out.def,cfg.def);if(cfg.spd)out.spd=Math.max(out.spd,cfg.spd);if(cfg.heal)out.heal+=cfg.heal}return out}
+  function sa30CoopStats(e){
+    const out={dm:1,cd:1,def:1,spd:1,heal:0,skill:null};
+    if(!e||e.pi==null||!Array.isArray(EVOS.coop))return out;
+    const seen=new Set();
+    for(const owner of ents){
+      if(owner.hp<=0||owner.pi==null||owner.cl)continue;
+      const cfg=SA30_COOP[EVOS.coop[owner.pi]];
+      if(!cfg||owner.ch!==sa30ClassIndex(cfg.owner))continue;
+      let ally=null,nearest=520;
+      for(const q of ents){
+        if(q.hp<=0||q.pi==null||q.cl||q===owner||q.tm!==owner.tm||q.ch!==sa30ClassIndex(cfg.ally))continue;
+        const d=Math.hypot(q.x-owner.x,(q.y-q.h*.5)-(owner.y-owner.h*.5));
+        if(d<=nearest){nearest=d;ally=q}
+      }
+      if(!ally||(e!==owner&&e!==ally))continue;
+      const pair=cfg.owner+':'+cfg.ally+':'+Math.min(owner.pi,ally.pi)+':'+Math.max(owner.pi,ally.pi);
+      if(seen.has(pair))continue;seen.add(pair);
+      if(cfg.dm)out.dm=Math.max(out.dm,cfg.dm);
+      if(cfg.cd)out.cd=Math.max(out.cd,cfg.cd);
+      if(cfg.def)out.def=Math.min(out.def,cfg.def);
+      if(cfg.spd)out.spd=Math.max(out.spd,cfg.spd);
+      if(cfg.heal)out.heal+=cfg.heal;
+      out.skill=cfg.skill;
+    }
+    return out;
+  }
+  function sa30CoopPulse(e){
+    if(!e||e.pi==null)return;
+    const direct=SA30_COOP[EVOS.coop[e.pi]];
+    if(!direct||e.ch!==sa30ClassIndex(direct.owner)){
+      for(const owner of ents){if(owner===e||owner.hp<=0||owner.pi==null||owner.cl)continue;const link=SA30_COOP[EVOS.coop[owner.pi]];if(!link||owner.ch!==sa30ClassIndex(link.owner))continue;if(e.ch!==sa30ClassIndex(link.ally)||e.tm!==owner.tm)continue;sa30CoopPulse(owner);return}
+      return;
+    }
+    const cfg=direct;
+    let ally=null,dist=520;
+    for(const q of ents){if(q===e||q.hp<=0||q.pi==null||q.cl||q.tm!==e.tm||q.ch!==sa30ClassIndex(cfg.ally))continue;const d=Math.hypot(q.x-e.x,(q.y-q.h*.5)-(e.y-e.h*.5));if(d<dist){dist=d;ally=q}}
+    if(!ally)return;
+    if(e.sa30AbilityStamp==null||ally.sa30AbilityStamp==null)return;
+    if(Math.abs(e.sa30AbilityStamp-ally.sa30AbilityStamp)>2.4)return;
+    if((e.sa30CoopCd||0)>0||(ally.sa30CoopCd||0)>0)return;
+    e.sa30CoopCd=ally.sa30CoopCd=24;e.sa30AbilityStamp=ally.sa30AbilityStamp=0;
+    const midX=(e.x+ally.x)*.5,midY=(e.y+ally.y)*.5;
+    const foes=ents.filter(o=>o.hp>0&&o.tm!==e.tm&&!o.cl);
+    const pulse=(color,r)=>{animeT('ring',midX,midY,color,{r,d:.7});animeT('lines',midX,midY,'#fff',{r:r*.78,d:.45,n:24});G.sh=Math.max(G.sh,7)};
+    if(cfg.skill==='ward'){for(const q of[e,ally]){q.invuln=Math.max(q.invuln||0,.9);q.coopShieldT=5}pulse('#9bd8ff',220)}
+    else if(cfg.skill==='volley'||cfg.skill==='blood'||cfg.skill==='storm'||cfg.skill==='soul'){const radius=cfg.skill==='storm'?390:300;for(const o of foes){const d=Math.hypot(o.x-midX,o.y-o.h*.5-midY);if(d>radius)continue;const dmg=cfg.skill==='blood'?58:cfg.skill==='storm'?48:cfg.skill==='soul'?42:50;hit(o,dmg,e,Math.sign(o.x-midX||1)*260,-110,1)}pulse(cfg.skill==='blood'?'#d34b65':cfg.skill==='storm'?'#7fe8ff':cfg.skill==='soul'?'#b58cff':'#f3d28a',radius)}
+    else if(cfg.skill==='heal'||cfg.skill==='sanctuary'){for(const q of ents){if(q.hp<=0||q.tm!==e.tm||q.cl||Math.hypot(q.x-midX,q.y-q.h*.5-midY)>300)continue;q.hp=Math.min(q.mh,q.hp+(cfg.skill==='sanctuary'?65:48));q.stun=0;q.bn=0;q.br=0;TX.push({x:q.x,y:q.y-q.h-15,t:'+ЛЕЧЕНИЕ',l:.8,c:'#8de6a0'})}pulse('#8de6a0',300)}
+    else if(cfg.skill==='dash'){for(const q of[e,ally]){q.invuln=Math.max(q.invuln||0,.35);q.vx=(q.f||1)*720;q.vy=-180}pulse('#b9c9ff',190)}
+    else if(cfg.skill==='decoy'){for(const q of[e,ally]){q.coopDecoyT=5;fx(q.x,q.y-q.h*.5,24,'#b4eaff',300)}pulse('#b4eaff',210)}
+    else if(cfg.skill==='rally'||cfg.skill==='mark'){for(const q of[e,ally]){q.coopRallyT=8;q.coopRallyDm=1.28}if(cfg.skill==='mark'){const target=foes.sort((a,b)=>Math.hypot(a.x-midX,a.y-midY)-Math.hypot(b.x-midX,b.y-midY)).slice(0,4);for(const o of target){o.mark=5;o.markTeam=e.tm}}pulse('#ffd166',250)}
+    else if(cfg.skill==='repair'){for(const t of TUR)if(t.hp>0&&t.tm===e.tm&&Math.hypot(t.x-midX,t.y-midY)<420)t.hp=Math.min(t.mh,t.hp+55);for(const w of WALLS)if(w.hp>0&&w.tm===e.tm&&Math.hypot(w.x-midX,w.y-midY)<420)w.hp=Math.min(w.mh,w.hp+45);pulse('#a7d6bf',250)}
+    TX.push({x:midX,y:midY-70,t:'СОВМЕСТНЫЙ НАВЫК · '+cfg.name.toUpperCase(),l:1.35,c:'#ffe2a1',s:18});
+  }
+
 
   function sa30BardPulse(e){if(!e||!e.bardSeq)return;const s=e.bardSeqT||0;if(s>(e.bardNext||.65)+.22){e.bardSeq++;e.bardNext=(e.bardNext||.65)+.72;TX.push({x:e.x,y:e.y-e.h-22,t:'МИМО',l:.55,c:'#ff9d9d'});if(e.bardSeq>3)sa30BardFinish(e)}}
   function sa30BardFinish(e){const hits=e.bardHits||0;e.bardSeq=0;e.bardSeqT=0;if(hits>=2){const duration=hits===3?9:7,mul=hits===3?1.15:1.10;for(const a of ents)if(a.hp>0&&a.pi!=null&&!a.cl&&a.tm===e.tm&&Math.hypot(a.x-e.x,a.y-a.h*.5-(e.y-e.h*.5))<560){a.bardBuffT=duration;a.bardBuffMul=mul;a.bardSpeedMul=mul;fx(a.x,a.y-a.h*.55,12,'#e8a9ff',210)}TX.push({x:e.x,y:e.y-e.h-20,t:hits===3?'ИДЕАЛЬНАЯ ГАРМОНИЯ!':'ГАРМОНИЯ!',l:1.3,c:'#f0b5ff',s:22});cutIn(hits===3?'ИДЕАЛЬНЫЙ РИТМ':'ГАРМОНИЯ','БАРД',hits===3?'#f0b5ff':'#b9d8ff')}else{TX.push({x:e.x,y:e.y-e.h-20,t:'РИТМ НЕ СЛОЖИЛСЯ',l:1,c:'#ff9999'})}}
@@ -2648,10 +2734,10 @@ setInterval(mastSave,5000);addEventListener('pagehide',mastSave);
 
   const _sa30Upd=upd;
   upd=function(e,dt){
-    if(!e)return;const ch=CH[e.ch],held=!!(ch&&ch.bard&&e.in&&e.in.m),pressed=held&&!e.sa30BardDown;
+    if(!e)return;const ch=CH[e.ch],abilityHeld=!!(e.in&&e.in.m),abilityPressed=abilityHeld&&!e.sa30CoopAbilityDown,held=!!(ch&&ch.bard&&e.in&&e.in.m),pressed=held&&!e.sa30BardDown;e.sa30CoopAbilityDown=abilityHeld;if(abilityPressed&&e.pi!=null)e.sa30AbilityStamp=G.t||0;e.sa30CoopCd=Math.max(0,(e.sa30CoopCd||0)-dt);
     if(ch&&ch.bard){e.sa30BardDown=held;if(e.in&&held)e.in.m=0;sa30BardInput(e,pressed,held,dt)}
-    e.ghostSpeedT=Math.max(0,(e.ghostSpeedT||0)-dt);e.acroDodge=Math.max(0,(e.acroDodge||0)-dt);e.acroAirDamageT=Math.max(0,(e.acroAirDamageT||0)-dt);e.stormBuffT=Math.max(0,(e.stormBuffT||0)-dt);e.bardBuffT=Math.max(0,(e.bardBuffT||0)-dt);e.kitRegenT=Math.max(0,(e.kitRegenT||0)-dt);e.sirenT=Math.max(0,(e.sirenT||0)-dt);
-    const cs=sa30CoopStats(e);e.coopDm=cs.dm;e.coopCd=cs.cd;e.coopDef=cs.def;
+    e.ghostSpeedT=Math.max(0,(e.ghostSpeedT||0)-dt);e.acroDodge=Math.max(0,(e.acroDodge||0)-dt);e.acroAirDamageT=Math.max(0,(e.acroAirDamageT||0)-dt);e.stormBuffT=Math.max(0,(e.stormBuffT||0)-dt);e.bardBuffT=Math.max(0,(e.bardBuffT||0)-dt);e.kitRegenT=Math.max(0,(e.kitRegenT||0)-dt);e.sirenT=Math.max(0,(e.sirenT||0)-dt);e.coopRallyT=Math.max(0,(e.coopRallyT||0)-dt);e.coopShieldT=Math.max(0,(e.coopShieldT||0)-dt);e.coopDecoyT=Math.max(0,(e.coopDecoyT||0)-dt);
+    const cs=sa30CoopStats(e);e.coopDm=cs.dm;e.coopCd=cs.cd;e.coopDef=cs.def*(e.coopShieldT>0?.72:1);e.coopSpd=cs.spd;e.coopHeal=cs.heal;
       if(e.ev&&e.ev.animeUlt==='awakening'&&!e.animeAwakened&&e.hp>0&&e.hp<=e.mh*.3){e.animeAwakened=1;e.animeWakeT=5;e.invuln=Math.max(e.invuln||0,.35);animeT('ring',e.x,e.y-e.h*.5,'#ffcf70',{r:190,d:.8});animeT('star',e.x,e.y-e.h*.5,'#fff0b0',{r:100,d:.65});cutIn('ПРОБУЖДЕНИЕ','ПРЕДЕЛ СНЯТ','#ffd176');TX.push({x:e.x,y:e.y-e.h-18,t:'УРОН +25% · СКОРОСТЬ +15%',l:1.3,c:'#ffd176'})}
     e.animeWakeT=Math.max(0,(e.animeWakeT||0)-dt);
     if(e.ev&&e.ev.animeUlt==='domain'){
@@ -2666,7 +2752,7 @@ setInterval(mastSave,5000);addEventListener('pagehide',mastSave);
     if(ch&&ch.bard&&e.in)e.in.m=held;
     e.spm=oldSpm;
     if(e.kitRegenT>0&&e.hp>0&&e.hp<e.mh){e.kitRegenClock=(e.kitRegenClock||0)+dt*6;if(e.kitRegenClock>=1){const n=Math.floor(e.kitRegenClock);e.kitRegenClock-=n;e.hp=Math.min(e.mh,e.hp+n);if(n>0)TX.push({x:e.x,y:e.y-e.h-12,t:'+'+n,l:.55,c:'#7ee08a'})}}else e.kitRegenClock=0;
-    if(cs.heal>0&&e.hp>0)e.hp=Math.min(e.mh,e.hp+cs.heal*dt);
+    if(cs.heal>0&&e.hp>0)e.hp=Math.min(e.mh,e.hp+cs.heal*dt);if(e.coopRallyT>0)e.coopDm=Math.max(e.coopDm||1,e.coopRallyDm||1.28);if(abilityPressed)sa30CoopPulse(e);
     if(e.hp>0&&!e.cl&&!e.z&&!e.B){for(const w of WALLS){if(w.hp<=0||w.tm!==e.tm||w.src===e||!w.src||w.src.ch!==9)continue;const vertical=e.y>w.y-8&&e.y-e.h<w.bottom+8,cross=((oldX-w.x)*(e.x-w.x)<=0)&&Math.abs(e.x-oldX)>2&&Math.min(Math.abs(oldX-w.x),Math.abs(e.x-w.x))<112;if(cross&&vertical){e.stormBuffT=3;TX.push({x:e.x,y:e.y-e.h-18,t:'+15% УРОНА',l:1,c:'#ffbd7b'});fx(e.x,e.y-e.h*.5,12,'#ffbd7b',210);break}}}
   };
 
@@ -2691,8 +2777,8 @@ setInterval(mastSave,5000);addEventListener('pagehide',mastSave);
   draw=function(){_sa30Draw();let active=0;for(const e of ents)if(e.ch===16&&e.bardSeq>0&&e.hp>0)active++;if(!active)return;cx.save();cx.setTransform(sc,0,0,sc,0,0);let index=0;for(const e of ents){if(e.ch!==16||e.bardSeq<=0||e.hp<=0)continue;const x=VW/2,y=VH-130-index*45;index++;rr(x-150,y-20,300,40,'#170f25dd',cx,12);cx.strokeStyle='#e6a9ff';cx.lineWidth=2;cx.strokeRect(x-138,y-7,276,12);const t=cl((e.bardSeqT||0)/2.8,0,1);cx.fillStyle='#9a70c9';cx.fillRect(x-138,y-7,276*t,12);const bx=x-138+276*cl((e.bardNext||.65)/2.8,0,1);cx.fillStyle='#fff0ff';cx.beginPath();cx.arc(bx,y-1,7,0,Math.PI*2);cx.fill();cx.textAlign='center';cx.font='bold 13px system-ui';cx.fillStyle='#f1d4ff';cx.fillText('РИТМ · '+(e.bardHits||0)+'/3 · нажми в момент импульса',x,y+27)}cx.restore()};
 
   const _sa30EvoRender=evoRender;
-  window.sa30CoopToggle=function(id){const s=EV_UI.slot;if(!SA30_COOP[id]||s<0||s>2)return;const cur=EVOS.coop[s]||null;if(cur===id){EVOS.coop[s]=null;EVOS.spent[s]=Math.max(0,(EVOS.spent[s]||0)-SA30_COOP_COST)}else if(cur){EVOS.coop[s]=id}else if(evoPts(s)>=SA30_COOP_COST){EVOS.coop[s]=id;EVOS.spent[s]=(EVOS.spent[s]||0)+SA30_COOP_COST}else{TX.push({x:W/2,y:300,t:'НУЖНО 4 PTS',l:1,c:'#ffd166'})}evoSave();evoRender()};
-  evoRender=function(){_sa30EvoRender();const el=$('eb');if(!el)return;const s=EV_UI.slot,pts=evoPts(s),current=EVOS.coop[s]||null;let h='<h2 style="margin:18px 0 6px">КООПЕРАТИВНЫЕ УЗЛЫ</h2><p style="margin:0 0 8px;color:#aeb8d0">Каждый узел стоит 4 PTS. Эффект включается только рядом с живым союзником указанного класса в одной команде (радиус 390). Можно сменить или вернуть узел.</p><div class="evg">';for(const id of Object.keys(SA30_COOP)){const n=SA30_COOP[id],owned=current===id,can=pts>=SA30_COOP_COST||!!current;h+=`<div class="evc ${owned?'own':'free'}"><div class="evh"><b>${n.name}</b><span class="evcost">${SA30_COOP_COST} PTS</span></div><p class="evu">${n.desc}</p><p class="evd">Нужен союзник: ${n.allyName}</p>${owned?`<button class="ch s" onclick="sa30CoopToggle('${id}')">Убрать (+${SA30_COOP_COST})</button>`:can?`<button class="ch s" onclick="sa30CoopToggle('${id}')">${current?'Заменить узел':'Открыть'}</button>`:'<small>не хватает PTS</small>'}</div>`}h+='</div>';$('eb').insertAdjacentHTML('beforeend',h)};
+  window.sa30CoopToggle=function(id){const s=EV_UI.slot;if(!SA30_COOP[id]||s<0||s>2)return;const cur=EVOS.coop[s]||null;if(cur===id){EVOS.coop[s]=null;EVOS.spent[s]=Math.max(0,(EVOS.spent[s]||0)-SA30_COOP_COST)}else if(cur){EVOS.coop[s]=id}else if(evoPts(s)>=SA30_COOP_COST){EVOS.coop[s]=id;EVOS.spent[s]=(EVOS.spent[s]||0)+SA30_COOP_COST}else{TX.push({x:W/2,y:300,t:'НУЖНО 5 PTS',l:1,c:'#ffd166'})}evoSave();evoRender()};
+  evoRender=function(){_sa30EvoRender();const el=$('eb');if(!el)return;const s=EV_UI.slot,pts=evoPts(s),current=EVOS.coop[s]||null,ownClass=CH[S.p[s]?.ch??0]?.n||'Классик';let h='<section class="sa30-coop"><h2>СВЯЗКИ КЛАССОВ</h2><p class="sa30-coop-intro">Выбери узел под класс текущего игрока. Он активируется только если рядом живой союзник указанного класса из той же команды (520 единиц). Оба получают пассивный бонус. Если оба применят способность в течение 2,4 секунды — сработает общий навык. Стоимость узла: 5 PTS.</p><div class="evg">';for(const id of Object.keys(SA30_COOP)){const n=SA30_COOP[id],owned=current===id,validOwner=ownClass===n.owner,can=pts>=SA30_COOP_COST||!!current;h+=`<article class="evc sa30-coop-card ${owned?'own':''} ${validOwner?'':'lock'}"><div class="evh"><b>${n.name}</b><span class="evcost">${SA30_COOP_COST} PTS</span></div><div class="sa30-coop-pair"><span>${n.owner}</span><i>+</i><span>${n.ally}</span></div><p class="evu">${n.desc}</p><p class="evd">Твой класс: ${ownClass===n.owner?'подходит':n.owner+' — узел недоступен для этого класса'}</p><p class="sa30-coop-skill">Совместный навык: <b>${({ward:'Общий заслон',volley:'Перекрёстный залп',blood:'Кровавый взрыв',dash:'Двойной рывок',decoy:'Ложные цели',heal:'Экстренное лечение',storm:'Грозовой резонанс',rally:'Боевой марш',mark:'Коллективная метка',repair:'Аварийный ремонт',soul:'Волна духов',sanctuary:'Святилище'}[n.skill])}</b></p>${owned?`<button class="ch s" onclick="sa30CoopToggle('${id}')">Снять узел</button>`:validOwner&&can?`<button class="ch s" onclick="sa30CoopToggle('${id}')">${current?'Заменить узел':'Открыть связку'}</button>`:!validOwner?'<small>Выбери соответствующий класс игрока</small>':'<small>Не хватает PTS</small>'}</article>`}h+='</div></section>';$('eb').insertAdjacentHTML('beforeend',h)};
 
   if(typeof window!=='undefined')window.sa30BrawlerCrit=sa30BrawlerCrit;
 })();
@@ -3198,7 +3284,7 @@ setInterval(mastSave,5000);addEventListener('pagehide',mastSave);
   window.sa32ResolveBrawlerDash=sa32ResolveBrawlerDash;
 
   const _sa32Rs=rs;
-  rs=function(){_sa32Rs();const el=$('sb');if(!el||el.querySelector('.sa32-mastery-entry'))return;const count=S.t3?3:2;const row='<div class="sa32-mastery-entry"><b>Мастерство оружия</b>'+Array.from({length:count},(_,i)=>'<button class="ch s" onclick="sa32OpenMastery('+i+')">Игрок '+(i+1)+' · '+sa32MasterySummary(i)+'</button>').join('')+'</div>';const bar=el.querySelector('.bar');if(bar)bar.insertAdjacentHTML('beforebegin',row);else el.insertAdjacentHTML('beforeend',row)};
+  rs=function(){_sa32Rs();const el=$('sb');if(!el||el.querySelector('.sa32-mastery-entry'))return;const count=S.t3?3:2;const row='<div class="sa32-mastery-entry"><b>Мастерство</b><button class="ch s" onclick="sa32OpenMastery(0)">Открыть мастерство оружия</button></div>';const bar=el.querySelector('.bar');if(bar)bar.insertAdjacentHTML('beforebegin',row);else el.insertAdjacentHTML('beforeend',row)};
 })();
 
 </script>
