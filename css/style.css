@@ -562,3 +562,24 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1) brightness(
 @media(prefers-reduced-motion:reduce){
   .mc,.pn,.wc,.bt,.ch,.tcb{transition:none!important}
 }
+
+/* Cooperative class links: compact pair-first layout, no generic player labels. */
+.sa30-coop{margin-top:22px;padding-top:16px;border-top:1px solid rgba(142,164,153,.22)}
+.sa30-coop>h2{margin:0 0 7px!important;font:800 16px/1.2 var(--body);letter-spacing:.08em;color:#e8dfc7}
+.sa30-coop-intro{max-width:760px;margin:0 0 13px;color:#aabbb2;font-size:12px;line-height:1.55}
+.sa30-coop-card{display:flex;flex-direction:column;gap:7px;min-height:220px;padding:14px;border-color:#3a5150;background:linear-gradient(155deg,#1d302e,#142321 72%)}
+.sa30-coop-card::before{background:linear-gradient(90deg,#c7a86c,#658d7c 65%,transparent)}
+.sa30-coop-card.own{border-color:#b99a5b;background:linear-gradient(155deg,#383322,#1a2924 78%);box-shadow:inset 0 0 0 1px rgba(223,190,118,.13),0 8px 22px rgba(0,0,0,.16)}
+.sa30-coop-card.lock{opacity:.82;filter:none}
+.sa30-coop-pair{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 1px}
+.sa30-coop-pair span{padding:5px 9px;border:1px solid rgba(177,196,177,.2);border-radius:6px;background:rgba(7,15,14,.32);color:#e6e9dc;font-size:11px;font-weight:800}
+.sa30-coop-pair i{color:#d8b96f;font:700 13px var(--body);font-style:normal}
+.sa30-coop-card .evu{margin:0;color:#bdc9bd;font-size:12px;line-height:1.5}
+.sa30-coop-card .evd{margin:0;color:#899e92;font-size:10px}
+.sa30-coop-skill{margin:auto 0 0;padding-top:8px;border-top:1px solid rgba(154,177,157,.15);color:#9eafa2;font-size:10px}
+.sa30-coop-skill b{color:#e6d09b;font-size:11px}
+.sa30-coop-card button{margin-top:2px;min-height:38px}
+.sa32-mastery-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #354c4f;border-radius:9px;background:#142226}
+.sa32-mastery-entry>b{color:#e9d8a9;font-size:12px;letter-spacing:.04em}
+.sa32-mastery-entry button{min-height:36px;padding:7px 13px}
+@media(max-width:620px){.sa30-coop-card{min-height:0}.sa30-coop-intro{font-size:11px}.sa32-mastery-entry{align-items:stretch;flex-direction:column}.sa32-mastery-entry button{width:100%}}
