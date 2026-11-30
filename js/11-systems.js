@@ -81,14 +81,14 @@ function updTurrets(dt){
     else if(t.kind=='r'){t.cd=1.7/rt;pr({x:mx,y:my,vx:dx/d*470,vy:dy/d*470,dm:t.dmg*1.6,tm:t.tm,t:'r',col:'#ffb347',src:t,life:3})}
     else{t.cd=.5/rt;pr({x:mx,y:my,vx:dx/d*790,vy:dy/d*790,dm:t.dmg,tm:t.tm,t:'b',col:'#8ce5ff',life:1.35,src:t})}
     fx(mx,my,5,t.kind=='e'?'#63eaff':t.kind=='r'?'#ffb347':'#8ce5ff',110)}}}
- TUR=TUR.filter(t=>{if(t.hp>0)return 1;fx(t.x,t.y-14,26,'#ffb347',300);fx(t.x,t.y-14,12,'#8ce5ff',200);RG.push({x:t.x,y:t.y-14,l:.3});TX.push({x:t.x,y:t.y-52,t:t.totem?'ТОТЕМ РАЗВЕЯН':'ТУРЕЛЬ РАЗРУШЕНА',l:1,c:'#ff9a6a'});return 0})}
+ compactInPlace(TUR,t=>{if(t.hp>0)return true;fx(t.x,t.y-14,26,'#ffb347',300);fx(t.x,t.y-14,12,'#8ce5ff',200);RG.push({x:t.x,y:t.y-14,l:.3});TX.push({x:t.x,y:t.y-52,t:t.totem?'ТОТЕМ РАЗВЕЯН':'ТУРЕЛЬ РАЗРУШЕНА',l:1,c:'#ff9a6a'});return false})}
 
 /* ---------- БАРЬЕР ШТУРМОВИКА ---------- */
 function mkWall(e){const v=e.ev||{},hp=Math.round(16*(v.wHp||1));return{x:cl(e.x,130,W-130),y:cl(e.y-142,150,GY-95),bottom:e.y,tm:e.tm,src:e,hp,max:hp,age:0,dec:v.wDec||1}}
 function updWalls(dt){for(const w of WALLS){w.age+=dt;w.hp-=dt*(w.dec||1);               // прочность падает на 1 в секунду
   if(R()<dt*18)PT.push({x:w.x+(R()-.5)*190,y:w.y+R()*(w.bottom-w.y),vx:(R()-.5)*30,vy:-25,g:0,l:.35,c:'#ffcb82',r:1.5+R()*2})}
  for(const w of WALLS)if(w.hp<=0){fx(w.x,w.y+55,26,'#ffb45e',320);TX.push({x:w.x,y:w.y-20,t:'БАРЬЕР РАЗРУШЕН',l:1,c:'#ffb45e'})}
- WALLS=WALLS.filter(w=>w.hp>0)}
+ compactInPlace(WALLS,w=>w.hp>0)}
 function blockMonsterByWalls(e,oldX,oldY){const half=e.w*.5;
  for(const w of WALLS){if(w.tm==e.tm||w.hp<=0)continue;const l=w.x-96,r=w.x+96,top=w.y,bottom=w.bottom;
   if(e.y<top-5||e.y-e.h>bottom+5)continue;
@@ -123,7 +123,7 @@ function updDR(dt0){
   if(R()<dt*40)PT.push({x:d.x,y:d.y,vx:(R()-.5)*30,vy:(R()-.5)*30,g:0,l:.3,c:'#ff9a5a',r:1.6});
   if(d.age>.25)for(const o of ents)if(o.hp>0&&o.tm!=d.tm&&!(o.bat>0)&&Math.abs(o.x-d.x)<o.w/2+13&&d.y>o.y-o.h-10&&d.y<o.y+8){d.life=0;break}
   if(d.life>0)for(const p of P)if(p.life>0&&p.tm!=d.tm&&p.t!='f'&&p.t!='h'&&Math.hypot(p.x-d.x,p.y-d.y)<18){if(p.t!='q')p.life=0;d.shot=1;break}}
- DR=DR.filter(d=>{if(d.shot){fx(d.x,d.y,12,'#cbd2df',260);spark(d.x,d.y,8,'#ffd37a');TX.push({x:d.x,y:d.y-16,t:'СБИТ',l:.6,c:'#cbd2df'});return 0}if(d.life>0)return 1;droneBoom(d);return 0})}
+ compactInPlace(DR,d=>{if(d.shot){fx(d.x,d.y,12,'#cbd2df',260);spark(d.x,d.y,8,'#ffd37a');TX.push({x:d.x,y:d.y-16,t:'СБИТ',l:.6,c:'#cbd2df'});return false}if(d.life>0)return true;droneBoom(d);return false})}
 
 /* ---------- ЛУЧИ БОССА (HZ) И ГРОЗОВЫЕ УДАРЫ ---------- */
 function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/l2;t=cl(t,0,1);return Math.hypot(px-(x1+dx*t),py-(y1+dy*t))}
@@ -171,14 +171,13 @@ function propMelee(e,reach,rn,dm){let n=0;for(const o of OB){if(o.dead||(o.k=='m
 function updOB(dt){
  for(const o of OB){o.age+=dt;o.fl=Math.max(0,o.fl-dt);
   if(o.stand&&o.og&&o.stand.solid){o.x+=o.stand.dx;o.y+=o.stand.dy}
-  const py=o.y;o.vy=Math.min(o.fell?330:1100,o.vy+1500*dt);o.y+=o.vy*dt;o.x=cl(o.x+o.vx*dt,16,W-16);o.vx*=Math.max(0,1-dt*(o.og?4:.6));
+  const px=o.x,py=o.y;o.vy=Math.min(o.fell?330:1100,o.vy+1500*dt);o.y+=o.vy*dt;o.x=cl(o.x+o.vx*dt,16,W-16);o.vx*=Math.max(0,1-dt*(o.og?4:.6));if(o.fell)sa34FallingPropStep(o,px,py,o.x,o.y);
   const was=o.og;o.og=0;o.stand=null;const s=propSurface(o,py);
-  if(s!=null){const imp=o.vy;o.y=s;o.vy=0;o.og=1;
-   if(!was&&imp>200){fx(o.x,o.y,8,'#d8c7a8',160);if(o.fell&&imp>250){G.sh=Math.max(G.sh,7);RG.push({x:o.x,y:o.y,l:.25});for(const e of ents)if(e.hp>0&&Math.abs(e.x-o.x)<o.w/2+e.w/2&&e.y>py-10&&e.y-e.h<o.y)hit(e,24,null,0,0,1);o.fell=0}}}
+  if(s!=null){const imp=o.vy;o.y=s;o.vy=0;o.og=1;if(!was&&imp>200)fx(o.x,o.y,8,'#d8c7a8',160)}
   if(o.k=='mine'){if(o.age>30)o.dead=1;if(o.og&&o.age>1.2)for(const e of ents)if(e.hp>0&&e.tm!=o.tm&&Math.abs(e.x-o.x)<48&&Math.abs(e.y-o.y)<56){explodeProp(o);break}}
   else if(o.k=='gen'&&o.hp<o.mh*.6&&R()<dt*8)ZP.push({x1:o.x,y1:o.y-o.h,x2:o.x+(R()-.5)*50,y2:o.y-o.h-14-R()*20,life:.1,c:'#7fe8ff'});
   else if(o.k=='barrel'&&o.hp<o.mh*.6&&R()<dt*14)PT.push({x:o.x+(R()-.5)*16,y:o.y-o.h,vx:(R()-.5)*20,vy:-60,g:-20,l:.5,c:'#777',r:3})}
- OB=OB.filter(o=>!o.dead);const big=OB.filter(o=>o.k!='mine');if(big.length>5){big[0].dead=1;OB=OB.filter(o=>!o.dead)}}
+ compactInPlace(OB,o=>!o.dead);let bigCount=0,oldestBig=null;for(const o of OB)if(o.k!=='mine'){bigCount++;if(!oldestBig)oldestBig=o}if(bigCount>5&&oldestBig)oldestBig.dead=1;compactInPlace(OB,o=>!o.dead)}
 
 /* ---------- ИНТЕРАКТИВНЫЕ ПЛАТФОРМЫ ---------- */
 function buildIX(){DY={pl:[],pads:[],tp:[]};if(!S.ix)return;

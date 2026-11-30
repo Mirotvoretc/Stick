@@ -6,15 +6,17 @@
    =================================================================== */
 let bgS=1,LITE=0;
 const hx2=a=>Math.round(cl(a,0,255)).toString(16).padStart(2,'0');
-const GLS=new Map();
-function glowSpr(col){if(!col||col.length!=7)col='#ffffff';let c=GLS.get(col);if(c)return c;c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,col);g.addColorStop(.35,col+'88');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,64,64);GLS.set(col,c);return c}
-function drawGlow(x,y,r,col,a){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=a==null?.6:a;cx.drawImage(glowSpr(col),x-r,y-r,r*2,r*2);cx.restore()}
+const GLS=new Map(),GLS_LIMIT=48;
+function glowSpr(col){if(!col||!/^#[0-9a-f]{6}$/i.test(col))col='#ffffff';let c=GLS.get(col);if(c){GLS.delete(col);GLS.set(col,c);return c}c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');if(!x)return c;const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,col);g.addColorStop(.35,col+'88');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,64,64);GLS.set(col,c);if(GLS.size>GLS_LIMIT)GLS.delete(GLS.keys().next().value);return c}
+function drawGlow(x,y,r,col,a){if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(r)||r<=0)return;cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=cl(a==null?.6:a,0,1);cx.drawImage(glowSpr(col),x-r,y-r,r*2,r*2);cx.restore()}
 let SHs=null;function shSpr(){if(SHs)return SHs;SHs=document.createElement('canvas');SHs.width=96;SHs.height=16;const x=SHs.getContext('2d');x.scale(6,1);const g=x.createRadialGradient(8,8,0,8,8,8);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,16,16);return SHs}
 function perfRes(){return S.gfx==1?1:S.gfx==2?.75:PERF.res}
-function perfTick(rd){PERF.ema=PERF.ema*.94+rd*.06;PERF.fc++;PERF.ft+=rd;if(PERF.ft>=.5){PERF.fps=Math.round(PERF.fc/PERF.ft);PERF.fc=0;PERF.ft=0}
- PERF.cool-=rd;if(PERF.cool>0||S.gfx!=0)return;
- if(PERF.ema>.028&&PERF.downs<4){PERF.downs++;PERF.res=Math.max(.55,PERF.res-.15);PERF.low=1;PERF.cool=4;fit()}}
-function perfReset(){PERF.res=1;PERF.low=0;PERF.downs=0;PERF.cool=2;PERF.ema=.0167;fit()}
+function perfTick(rd){if(!Number.isFinite(rd)||rd<=0)return;const sample=Math.min(.08,rd);PERF.ema=PERF.ema*.92+sample*.08;PERF.fc++;PERF.ft+=sample;if(PERF.ft>=.5){PERF.fps=Math.round(PERF.fc/PERF.ft);PERF.fc=0;PERF.ft=0}
+ if(S.gfx!==0){PERF.cool=Math.max(0,PERF.cool-sample);return}PERF.cool-=sample;
+ if(PERF.cool>0)return;
+ if(PERF.ema>.027&&PERF.res>.6){PERF.ok=0;PERF.res=Math.max(.6,Math.round((PERF.res-.1)*100)/100);PERF.low=PERF.res<.94?1:0;PERF.downs=Math.max(PERF.downs,Math.round((1-PERF.res)/.1));PERF.cool=3.5;fit();return}
+ if(PERF.ema<.0185&&PERF.res<1){PERF.ok+=sample;if(PERF.ok>=8){PERF.res=Math.min(1,Math.round((PERF.res+.05)*100)/100);PERF.low=PERF.res<.94?1:0;PERF.downs=Math.max(0,Math.round((1-PERF.res)/.1));PERF.ok=0;PERF.cool=5;fit()}}else PERF.ok=0}
+function perfReset(){PERF.res=1;PERF.low=0;PERF.downs=0;PERF.cool=2;PERF.ema=1/60;PERF.ok=0;PERF.fc=0;PERF.ft=0;fit()}
 
 /* ---------- виньетка и частицы ---------- */
 let VGc=null,VGr=null;
@@ -22,8 +24,8 @@ function mkVG(a,b){const c=document.createElement('canvas');c.width=256;c.height
 function drawVignette(){if(!VGc){VGc=mkVG('rgba(0,0,0,0)','rgba(0,0,0,.62)');VGr=mkVG('rgba(255,0,0,0)','rgba(255,20,20,.6)')}
  cx.drawImage(VGc,0,0,VW,VH);
  if(!G.demo){let low=0;for(const e of ents)if(e.pi!=null&&e.hp>0&&e.hp<e.mh*.3)low=Math.max(low,1-e.hp/(e.mh*.3));if(low>0){cx.globalAlpha=low*(.45+.55*Math.sin(G.t*7)**2)*(S.soft?.5:1);cx.drawImage(VGr,0,0,VW,VH);cx.globalAlpha=1}}}
-function drawPT(){let lc=null,open=false;const fl=()=>{if(open){cx.fill();open=false}};
- for(const p of PT){
+function drawPT(){let lc=null,open=false;const fl=()=>{if(open){cx.fill();open=false}},left=CAM.x-28,top=CAM.y-28,right=CAM.x+VW/CAM.z+28,bottom=CAM.y+VH/CAM.z+28;
+ for(const p of PT){const radius=Math.max(2,p.r||2);if(p.x+radius<left||p.x-radius>right||p.y+radius<top||p.y-radius>bottom)continue;
   if(p.k){fl();lc=null;cx.globalAlpha=Math.min(1,p.l*5);cx.strokeStyle=p.c;cx.lineWidth=2;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);cx.stroke();continue}
   const a=Math.min(1,p.l*2.5);
   if(a>=.99){if(p.c!==lc||!open){fl();cx.globalAlpha=1;cx.fillStyle=p.c;lc=p.c;cx.beginPath();open=true}
@@ -145,9 +147,9 @@ function drawWalls(){for(const w of WALLS){const l=w.x-96,r=w.x+96,top=w.y,botto
   cx.globalAlpha=.3*k;cx.lineWidth=1.5;for(let y=top+12;y<bottom;y+=22){cx.beginPath();cx.moveTo(l,y);cx.lineTo(r,y);cx.stroke()}for(let x=l+12;x<r;x+=24){cx.beginPath();cx.moveTo(x,top);cx.lineTo(x+10,bottom);cx.stroke()}
   if(hr<.4){cx.globalAlpha=.7*k;cx.strokeStyle='#ffd0c0';cx.lineWidth=2;for(let i=0;i<4;i++){const x=l+30+i*45;cx.beginPath();cx.moveTo(x,top+10);cx.lineTo(x+10,top+50);cx.lineTo(x-6,top+90);cx.stroke()}}
   cx.globalAlpha=1;cx.restore();cx.fillStyle='#101a2b';cx.fillRect(w.x-32,top-18,64,7);cx.fillStyle=hr<.3?'#ff6a5a':'#ffb45e';cx.fillRect(w.x-30,top-16,60*hr,3)}}
-function drawHZx(h){if(h.k=='bolt'){const k=cl(h.t/h.wt,0,1),pu=.5+.5*Math.sin(G.t*30);cx.save();cx.strokeStyle='#9ad7ff';cx.globalAlpha=.4+.4*k;cx.lineWidth=2+k*3;cx.beginPath();cx.ellipse(h.x,h.y,70*(1.1-k*.4),14,0,0,7);cx.stroke();cx.setLineDash([8,10]);cx.globalAlpha=.25+.3*pu;cx.beginPath();cx.moveTo(h.x,-40);cx.lineTo(h.x,h.y);cx.stroke();cx.restore();return}
+function drawHZx(h){if(h.k=='bolt'){const k=cl(h.t/h.wt,0,1),pu=.5+.5*Math.sin(G.t*28);cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle='rgba(255,45,68,.13)';cx.beginPath();cx.ellipse(h.x,h.y-26,92,25,0,0,7);cx.fill();cx.strokeStyle='#ff354f';cx.globalAlpha=.58+.35*pu;cx.lineWidth=3+k*2;cx.beginPath();cx.ellipse(h.x,h.y-26,92*(1-k*.22),25*(1-k*.18),0,0,7);cx.stroke();cx.setLineDash([9,8]);cx.globalAlpha=.28+.38*pu;cx.lineWidth=2;cx.beginPath();cx.moveTo(h.x,-40);cx.lineTo(h.x,h.y-24);cx.stroke();cx.setLineDash([]);cx.globalAlpha=.8;cx.beginPath();cx.moveTo(h.x-13,h.y-26);cx.lineTo(h.x+13,h.y-26);cx.moveTo(h.x,h.y-39);cx.lineTo(h.x,h.y-13);cx.stroke();cx.restore();return}
  if(h.ex==null)return;cx.save();cx.lineCap='round';
- if(h.t<h.wt){const k=h.t/h.wt;cx.globalAlpha=.25+.55*k*(.6+.4*Math.sin(G.t*40));cx.strokeStyle=h.c;cx.lineWidth=2+k*2;cx.setLineDash([14,10]);cx.beginPath();cx.moveTo(h.ox,h.oy);cx.lineTo(h.ex,h.ey);cx.stroke()}
+ if(h.t<h.wt){const k=h.t/h.wt;cx.globalAlpha=.25+.55*k*(.6+.4*Math.sin(G.t*40));cx.strokeStyle='#ff354f';cx.lineWidth=2+k*2;cx.setLineDash([14,10]);cx.beginPath();cx.moveTo(h.ox,h.oy);cx.lineTo(h.ex,h.ey);cx.stroke()}
  else{const k=cl(1-(h.t-h.wt)/h.dur,0,1),fl=h.blocked?.35:1;cx.globalCompositeOperation='lighter';cx.globalAlpha=.55*fl;cx.strokeStyle=h.c;cx.lineWidth=h.w*1.9;cx.beginPath();cx.moveTo(h.ox,h.oy);cx.lineTo(h.ex,h.ey);cx.stroke();cx.globalAlpha=.95*fl;cx.strokeStyle='#fff3e0';cx.lineWidth=h.w*.5*(h.sweep?1:.4+k*.6);cx.stroke();drawGlow(h.ex,h.ey,40,h.c,.7*fl)}
  cx.restore()}
 function propLandY(o){let best=GY;for(const p of M.pl)if(o.x>p[0]&&o.x<p[0]+p[2]&&p[1]>=o.y-4&&p[1]<best)best=p[1];for(const p of DY.pl)if(p.solid&&o.x>p.x&&o.x<p.x+p.w&&p.y>=o.y-4&&p.y<best)best=p.y;return best}

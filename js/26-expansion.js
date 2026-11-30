@@ -242,7 +242,7 @@
   const _sa31UpdP=updP;
   updP=function(dt){const before=new Map(P.map(p=>[p,{x:p.x,y:p.y}]));_sa31UpdP(dt);for(const p of P){if(p.t!=='q'||p.sa31Charged)continue;const old=before.get(p)||{x:p.x,y:p.y};for(const n of SA31_NETS){if(n.life>0&&n.tm===p.tm&&sa31DistanceSegments(old.x,old.y,p.x,p.y,n.ax,n.ay,n.bx,n.by)<23){p.sa31Charged=1;p.dm*=1.25;if(p.src&&p.src.pi!=null){const st=sa31Stat(p.src.pi);if(st)st.weaponInteractions++}if(n.chargedUntil<=sa31Now())sa31Event('Бумеранг зарядился от электросети',p.src&&p.src.pi,'#9ffcff');n.chargedUntil=Math.max(n.chargedUntil,sa31Now()+1.2);fx(p.x,p.y,12,'#baffff',190);break}}}};
   const _sa31UpdOB=updOB;
-  updOB=function(dt){_sa31UpdOB(dt);for(const mine of OB)if(!mine.dead&&mine.k==='mine'&&mine.sa31ChargeAt!=null&&sa31Now()>=mine.sa31ChargeAt)explodeProp(mine);OB=OB.filter(o=>!o.dead)};
+  updOB=function(dt){_sa31UpdOB(dt);for(const mine of OB)if(!mine.dead&&mine.k==='mine'&&mine.sa31ChargeAt!=null&&sa31Now()>=mine.sa31ChargeAt)explodeProp(mine);compactInPlace(OB,o=>!o.dead)};
   const _sa31Step=step;
   step=function(dt){_sa31Step(dt);if(G&&!G.pause&&!G.end)sa31Update(dt);if(G&&G.sa31Mode==='last'&&G.sa31Core&&G.sa31Core.hp<=0&&!G.sa31CoreDefeated&&!G.demo){G.sa31CoreDefeated=1;G.ov=1.8;G.bt=1.8;G.lost=1;G.bn='ЯДРО УНИЧТОЖЕНО';sa31Event('Реактор уничтожен',-1,'#ff6464')}};
 
@@ -389,9 +389,6 @@
   window.sa31ReportTab=function(tab){sa31RenderReport(['overview','weapons','timeline'].includes(tab)?tab:'overview')};
   const _sa31EndMatch=endMatch;
   endMatch=function(){_sa31EndMatch();sa31Event('Матч завершён',-1,'#ffd166');sa31UpdateEndLabel();sa31RenderReport('overview')};
-
-  const _sa31EvoRender=evoRender;
-  evoRender=function(){_sa31EvoRender();const el=$('eb');if(!el)return;const s=EV_UI.slot,pts=evoPts(s),entries=Object.entries(SA31_SIGNATURES);let h='<h2 style="margin:18px 0 6px">ПЕРСОНАЛЬНЫЕ ФИНАЛЬНЫЕ ЭВОЛЮЦИИ</h2><p style="margin:0 0 8px;color:#aeb8d0">У каждого класса будет собственная финальная механика. Сейчас персональные узлы доступны Дуэлянту, Вампиру, Акробату и Рукопашнику.</p><div class="evg">';for(const [ch,sig] of entries){const selected=evoSel(s,ch),owned=!!(selected&&selected.subs.includes('sa31_signature')),unlocked=!!selected,activeClass=EV_UI.ch===+ch;h+='<div class="evc '+(owned?'own':activeClass?'free':'free')+'"><div class="evh"><b>'+CH[ch].n+' · '+sig.name+'</b><span class="evcost">14 PTS</span></div><p class="evu">'+sig.up+'</p><p class="evd">Открывается в пятом ярусе выбранной ветки класса</p>'+(owned?'<small>Уже открыта</small>':unlocked&&pts>=14?'<small>Найди узел в пятом ярусе выбранной ветки</small>':'<small>Нужны выбранная ветка класса и 14 PTS</small>')+'</div>'}h+='</div>';$('eb').insertAdjacentHTML('beforeend',h)};
 
   const _sa31Help=hlp;
   hlp=function(){_sa31Help();const el=$('hb');if(el)el.insertAdjacentHTML('beforeend','<h2>Оружие версии 3.1</h2><p>Цепной ловец подтягивает врага к владельцу или владельца к платформе. Диск-разделитель распадается на три пробивающих диска. Электросеть ставится двумя узлами: Тесла заряжает её и может дистанционно активировать мины, а диски и бумеранги получают электрический заряд при пересечении.</p><h2>Режимы версии 3.1</h2><p>Обмен телами меняет классы игроков каждые 25 секунд. Арсенал выдаёт всем участникам одно случайное оружие на раунд. Последний рубеж — кооперативная защита реактора от зомби.</p><h2>Персональные финальные эволюции</h2><p>Дуэлянт получает ответный выпад по помеченному атакующему; Вампир копит часть нанесённого урона и может превратить запас в лечение; Акробат открывает воздушный перехват после успешного уклонения прыжком; Рукопашник выпускает ударную волну на каждом третьем критическом ударе серии.</p>')};

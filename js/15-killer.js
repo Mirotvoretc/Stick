@@ -4,7 +4,7 @@
    =================================================================== */
 CH.push({n:'Киллер',hp:250,sp:1.04,dm:1.1,killer:1,d:'ХАРДКОР: 250 HP. Способность — метка с таймингом. Начальная зона занимает 75% шкалы и наносит 5 урона; каждый точный удар увеличивает урон в 1,67 раза и сужает зону вплоть до 2%. Промах оглушает на 1 с и даёт перезарядку 15 с.'});
 const KB={w:112,h:12,base:.75};
-function killerZone(e){const st=e.kStreak||0,zs=[.75,.65,.35,.10,.08,.065,.05,.04,.03,.02];return Math.max(.02,Math.min(.75,zs[Math.min(st,zs.length-1)]*((e.ev&&e.ev.kz)||1)))}
+function killerZone(e){const st=e.kStreak||0,zs=[.75,.65,.56,.49,.43,.38,.34,.30,.27,.24,.21,.18,.16,.14,.12,.10,.08,.065,.05,.04,.03,.02];return Math.max(.02,Math.min(.75,zs[Math.min(st,zs.length-1)]*((e.ev&&e.ev.kz)||1)))}
 function killerDamage(e){return Math.round(5*Math.pow(1.67,Math.min(30,e.kStreak||0))*((e.ev&&e.ev.kd)||1))}
 function killerTarget(e){let t=null,bd=900;for(const o of ents){if(o.hp<=0||o.tm==e.tm||o.bat>0||o.cl)continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd){bd=d;t=o}}return t}
 function killerPress(e){const K=e.kl;
