@@ -32,6 +32,7 @@ function drawIX(){if(!DY.pl.length&&!DY.pads.length&&!DY.tp.length)return;const 
    rr(p.x,p.y,p.w,17,'#3d4657',cx,6);rr(p.x,p.y,p.w,11,'#6b778c',cx,5);rr(p.x+2,p.y,p.w-4,3,'#a8b4c8',cx,2);
    cx.fillStyle='#d9b23a';for(let x=p.x+6;x<p.x+p.w-10;x+=18){cx.beginPath();cx.moveTo(x,p.y+17);cx.lineTo(x+8,p.y+17);cx.lineTo(x+12,p.y+11);cx.lineTo(x+4,p.y+11);cx.fill()}
    cx.fillStyle='#1b2030';cx.beginPath();cx.arc(p.x+12,p.y+19,4,0,7);cx.arc(p.x+p.w-12,p.y+19,4,0,7);cx.fill();cx.restore()}
+  else if(p.k=='wheel'){}
   else{if(p.st==3){cx.save();cx.globalAlpha=.18;cx.setLineDash([6,8]);cx.strokeStyle='#d8c7a8';cx.strokeRect(p.x,p.y0,p.w,17);cx.restore();continue}
    cx.save();const sh=p.st==1?p.shake||0:0,fa=p.st==2?cl(1-p.t/.8,0,1):1;cx.globalAlpha=fa;cx.translate(sh,0);if(p.pop>0)cx.translate(0,-p.pop*6);
    rr(p.x,p.y,p.w,17,'#5c4c3b',cx,6);rr(p.x,p.y,p.w,12,p.st==1?'#a07a58':'#8d7a63',cx,5);rr(p.x+2,p.y,p.w-4,4,'#c9b595',cx,2);cx.strokeStyle='#3a2d20';cx.lineWidth=2;cx.beginPath();for(let x=p.x+14;x<p.x+p.w-8;x+=26){cx.moveTo(x,p.y+2);cx.lineTo(x+6,p.y+8);cx.lineTo(x+1,p.y+14)}if(p.st==1){const n=1+Math.floor(p.t/1.3*5);for(let x=p.x+26,i=0;x<p.x+p.w-8&&i<n;x+=34,i++){cx.moveTo(x,p.y+1);cx.lineTo(x-8,p.y+9);cx.lineTo(x+4,p.y+16)}}cx.stroke();cx.restore()}}}

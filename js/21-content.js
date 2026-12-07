@@ -5,12 +5,12 @@
    новые атаки у боссов, мини-боссов и обычных зомби
    =================================================================== */
 Object.assign(WP,{
- rail:{n:'Рельсотрон',c:'#9ee7ff',cd:1.7,am:4,dm:85,t:'R',d:'4 выстрела: мгновенный луч пробивает всех врагов на линии; каждый следующий получает на 15% меньше урона; барьер его останавливает'},
+ rail:{n:'Рельсотрон',c:'#9ee7ff',cd:1.7,am:4,dm:85,t:'R',d:'4 выстрела: мгновенный луч пробивает врагов на линии, но каждая следующая цель получает на 15% меньше урона; барьер его останавливает'},
  acid:{n:'Кислотомёт',c:'#8cff5a',cd:.45,am:16,dm:9,v:520,life:1.4,t:'b',dot:3.5,d:'16 плевков: разъедают врага 3,5 с и замедляют'},
  frost:{n:'Ледомёт',c:'#9fe3ff',cd:.38,am:14,dm:10,v:640,life:1.1,t:'b',fz:.7,d:'14 ледяных игл: каждое попадание замораживает врага на 0,7 с (боссы иммунны)'}});
 Object.assign(DROP_WEIGHTS,{rail:2.5,acid:5,frost:5});
 function railFire(e,x,y,dm,aid){const lim=wallLimit(x,y,e.f,e.tm,4),ok=px=>(px-x)*e.f>0&&(lim==null||(px-lim)*e.f<0);
- const targets=ents.filter(o=>o.hp>0&&o.tm!=e.tm&&ok(o.x)&&y>o.y-o.h-10&&y<o.y+6).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));for(let i=0;i<targets.length;i++){const o=targets[i];hit(o,dm*Math.pow(.85,i),e,e.f*520,0,0,aid)}
+ {const hs=ents.filter(o=>o.hp>0&&o.tm!=e.tm&&ok(o.x)&&y>o.y-o.h-10&&y<o.y+6).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));hs.forEach((o,i)=>hit(o,Math.max(1,Math.round(dm*Math.max(.25,1-.15*i))),e,e.f*520,0,0,aid))}
  for(const q of OB)if(!q.dead&&ok(q.x)&&y>q.y-q.h-8&&y<q.y+4)damageProp(q,dm,e,aid,e.f*200);
  for(const t of TUR)if(t.hp>0&&t.tm!=e.tm&&ok(t.x)&&Math.abs(y-(t.y-20))<26)hitTur(t,dm,e);
  BM.push({x,y,f:e.f,l:.35,lim,c:'#9ee7ff'});G.sh=Math.max(G.sh,9);e.vx-=e.f*260;fx(x,y,14,'#9ee7ff',320);animeT('lines',x+e.f*20,y,'#d9f6ff',{r:50,d:.25,n:14})}

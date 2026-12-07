@@ -14,7 +14,7 @@ function spiderTick(e,dt){
  if(e.hp<=0){e.hang=null;e.clingTr=null;return}
  if(!e.shed&&e.hp<=e.mh*.5){e.shed=1;e.arm=0;e.armM=0;e.atk=null;e.tel=null;e.bt=1.1;e.vul=1.2;G.sh=Math.max(G.sh,20);G.fl=.5;
   for(let i=0;i<16;i++)PT.push({x:e.x+(R()-.5)*120,y:e.y-e.h*.8,vx:(R()-.5)*620,vy:-200-R()*420,g:1000,l:1.3,c:i%3?'#9aa4b8':'#cbd2df',r:5+R()*3});
-  bossPhaseStart(e,'МЕХАНО-ПАУК');fx(e.x,e.y-e.h*.6,48,'#ff9a3c',560);animeT('lines',e.x,e.y-e.h*.6,'#ffd08a',{r:210,d:.58,n:30})}
+  cutIn('БРОНЯ СБРОШЕНА','ФАЗА 2 · ПАУК РАЗГОНЯЕТСЯ','#ffb35a');fx(e.x,e.y-e.h*.6,40,'#ff9a3c',520);TX.push({x:e.x,y:e.y-e.h-34,t:'БРОНЯ СБРОШЕНА! ПАУК РАЗГОНЯЕТСЯ',l:2,c:'#ffb35a'})}
  if(e.hang){e.hang.t-=dt;e.rushCd=Math.max(e.rushCd||0,1.5);if(e.hang.t<=0)spiderDrop(e)}
  else if(e.clingTr)e.rushCd=Math.max(e.rushCd||0,1.5)}
 function spiderDrop(e){e.hang=null;e.vy=80;e.og=0;e.slam=.06;TX.push({x:e.x,y:e.y-e.h-20,t:'ПАДЕНИЕ!',l:.8,c:'#ffb35a'})}

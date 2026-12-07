@@ -6,7 +6,7 @@ let AN=[];
 function anime(k,x,y,c,o){AN.push(Object.assign({k,x,y,c:c||'#ffffff',l:.5,L:.5,a:0,r:60},o||{}));if(AN.length>36)AN.shift()}
 function animeT(k,x,y,c,o){o=o||{};o.l=o.L=o.d||o.l||.5;anime(k,x,y,c,o)}
 function cutIn(text,sub,c){if(S.soft&&G.cut)return;G.cut={t:text,s:sub||'',c:c||'#ff5a8a',l:1.7,L:1.7}}
-function updAN(dt){for(const a of AN)a.l-=dt;compactInPlace(AN,a=>a.l>0);if(G.cut){G.cut.l-=dt;if(G.cut.l<=0)G.cut=null}}
+function updAN(dt){for(const a of AN)a.l-=dt;AN=AN.filter(a=>a.l>0);if(G.cut){G.cut.l-=dt;if(G.cut.l<=0)G.cut=null}}
 function drawAN(){
  for(const a of AN){const k=1-a.l/a.L;cx.save();cx.translate(a.x,a.y);cx.globalCompositeOperation='lighter';
   if(a.k=='lines'){cx.strokeStyle=a.c;cx.lineCap='round';const n=a.n||22;for(let i=0;i<n;i++){const an=i/n*6.283+a.a,r1=a.r*(.2+k*.8),r2=r1+a.r*(.55*(1-k)+.1)*(.6+.4*Math.sin(i*7.3));cx.globalAlpha=(1-k)*.9;cx.lineWidth=1.5+(1-k)*3.2;cx.beginPath();cx.moveTo(Math.cos(an)*r1,Math.sin(an)*r1);cx.lineTo(Math.cos(an)*r2,Math.sin(an)*r2);cx.stroke()}}

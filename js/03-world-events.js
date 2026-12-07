@@ -1,4 +1,4 @@
-function camUpd(dt){let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9,n=0;for(const e of ents){if(e.hp<=0||!(e.pi!=null||(e.B&&G.mode=='boss')))continue;x1=Math.min(x1,e.x);x2=Math.max(x2,e.x);y1=Math.min(y1,e.y-e.h);y2=Math.max(y2,e.y);n++}if(!n)for(const e of ents){if(e.hp<=0)continue;x1=Math.min(x1,e.x);x2=Math.max(x2,e.x);y1=Math.min(y1,e.y-e.h);y2=Math.max(y2,e.y);n++}
+function camUpd(dt){let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9,n=0;const pts=ents.filter(e=>e.hp>0&&(e.pi!=null||(e.B&&G.mode=='boss')));for(const e of pts.length?pts:ents.filter(e=>e.hp>0)){x1=Math.min(x1,e.x);x2=Math.max(x2,e.x);y1=Math.min(y1,e.y-e.h);y2=Math.max(y2,e.y);n++}
  if(!n){x1=x2=W/2;y1=y2=GY-120}
  const z=cl(Math.min(VW/(x2-x1+560),VH/(y2-y1+420)),VW/W,1),vw=VW/z,vh=VH/z,tx=cl((x1+x2)/2-vw/2,0,Math.max(0,W-vw)),ty=cl((y1+y2)/2-vh/2+30,0,Math.max(0,H-vh)),k=Math.min(1,dt*4.5);
  CAM.x+=(tx-CAM.x)*k;CAM.y+=(ty-CAM.y)*k;CAM.z+=(z-CAM.z)*k}
