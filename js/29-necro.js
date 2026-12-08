@@ -23,7 +23,7 @@ function necroMinions(e,mini){return ents.filter(o=>o.hp>0&&o.nmin&&o.nown===e&&
 function soulTo(n,x,y,v){SW.push({x,y,to:n,v,t:0,ph:R()*6,tr:[]})}
 function necroTick(e,dt){
  e.sou=e.sou||0;e.snT=(e.snT==null?4+R()*2:e.snT)-dt;
- if(e.snT<=0){e.snT=6+R();if(e.sou<NC.cap){e.sou++;TX.push({x:e.x,y:e.y-e.h-24,t:'+1 душа',l:.7,c:'#9bffd0',s:15});animeT('ring',e.x,e.y-e.h*.5,'#9bffd0',{r:50,d:.3})}}
+ if(e.snT<=0){e.snT=zmMode()?6+R():(e.hp<e.mh*.5?4+R():5+R());if(e.sou<NC.cap){e.sou++;TX.push({x:e.x,y:e.y-e.h-24,t:'+1 душа',l:.7,c:'#9bffd0',s:15});animeT('ring',e.x,e.y-e.h*.5,'#9bffd0',{r:50,d:.3})}}
  if(e.pi==null&&e.kc<=0&&e.hp>0&&ents.some(o=>o.hp>0&&o.tm!=e.tm&&!o.cl&&Math.abs(o.x-e.x)<520)){
   const m=e.sou>=necroCost(1)&&R()<.35&&!necroMinions(e,1).length;if(e.sou>=necroCost(m))necroCast(e,m)}}
 function necroPress(e){if(e.kc>0)return;necroCast(e,!!(e.in&&e.in.d&&e.pi!=null))}

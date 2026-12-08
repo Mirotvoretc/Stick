@@ -128,8 +128,8 @@ function hud(){
  const panelW=hasThree?Math.min(320,(W-40)/3):320;
  cx.save();cx.scale(HS,HS);
  for(const e of players){
-  const x=hasThree?(e.pi===0?12:e.pi===1?W-panelW-12:(W-panelW)/2):(e.pi===2?W/2-160:e.pi?W-352:32);
-  const y=hasThree?12:(e.pi===2?H-98:22),w=panelW,r=Math.max(0,e.hp/e.mh),q=WP[e.wp],bw=w-72;
+  const x=hasThree?(e.pi===0?12:e.pi===1?W-panelW-12:(W-panelW)/2):(e.pi===2&&hasThree?W/2-160:e.pi?W-352:32);
+  const y=hasThree?12:(e.pi===2&&0?H-98:22),w=panelW,r=Math.max(0,e.hp/e.mh),q=WP[e.wp],bw=w-72;
   e.hv=e.hv==null?e.hp:e.hv+(e.hp-e.hv)*.1;
   rr(x,y,w,76,'#0a0c15de',cx,14);cx.strokeStyle='#000';cx.lineWidth=3;cx.beginPath();cx.roundRect(x,y,w,76,14);cx.stroke();
   cx.fillStyle=e.c;cx.beginPath();cx.arc(x+30,y+30,19,0,7);cx.fill();cx.stroke();cx.fillStyle='#0b0d17';cx.font='20px '+F;cx.textAlign='center';cx.fillText(e.pi+1,x+30,y+37);
@@ -139,7 +139,7 @@ function hud(){
   cx.save();cx.translate(x+64,y+62);cx.scale(.62,.62);gun(e.wp,{sw:0,chg:0});cx.restore();
   cx.textAlign='left';cx.font=(hasThree?'10px ':'12px ')+F;cx.fillStyle=q.c;const slimeLabel=CH[e.ch].slime?' · ×'+slimeAttackMultiplier(e).toFixed(2):'';const ammoLabel=e.am<1e8?(e.wp=='katana'?' · уд. '+Math.max(0,10-(e.katHits||0))+' / отр. '+Math.max(0,5-(e.katRefs||0)):' · ×'+e.am):'';cx.fillText(q.n+mastTag(e)+slimeLabel+ammoLabel,x+98,y+66);
   const ts=[[e.fz>0,'ЛЁД','#9fe3ff'],[e.bn>0,'ОГОНЬ','#ff9a2e'],[e.br>0,'КРОВЬ '+e.bl,'#ff5a6a'],[e.sl>0,'СЛОУ','#7fb8ff'],[e.rg,'ЯРОСТЬ','#ff6b4a'],[e.bat>0,'ЛЕТ. МЫШЬ','#ff7a8a'],[e.mirror>0,'ЗЕРКАЛО','#a8e9ff'],[e.tslow>0,'ЗАМЕДЛЕН','#aeb2ff']].filter(t=>t[0]);let tx=x+w-14;cx.textAlign='right';for(const t of ts){cx.fillStyle=t[2];cx.fillText(t[1],tx,y+66);tx-=cx.measureText(t[1]).width+10}
-  if(CH[e.ch].med||CH[e.ch].engineer||CH[e.ch].duelist||CH[e.ch].assault||CH[e.ch].vamp||CH[e.ch].slime||CH[e.ch].shaman||CH[e.ch].marksman||CH[e.ch].bard||CH[e.ch].necro){const cd=CH[e.ch].slime||CH[e.ch].necro?(e.kcMax||5):CH[e.ch].med?12:CH[e.ch].bard?14:CH[e.ch].engineer?24:CH[e.ch].shaman?9:CH[e.ch].marksman?12:CH[e.ch].duelist?12:CH[e.ch].vamp?20:16;rr(x+58,y+47,bw,5,'#ffffff1c',cx,2);rr(x+58,y+47,bw*(1-Math.max(0,e.kc)/cd),5,e.kc>0?'#7a7f8f':'#4ade80',cx,2)}
+  if(CH[e.ch].med||CH[e.ch].engineer||CH[e.ch].duelist||CH[e.ch].assault||CH[e.ch].vamp||CH[e.ch].slime||CH[e.ch].shaman||CH[e.ch].marksman||CH[e.ch].bard||CH[e.ch].necro){const cd=(e.ev&&e.ev.xd)||CH[e.ch].slime||CH[e.ch].necro?(e.kcMax||5):CH[e.ch].med?12:CH[e.ch].bard?14:CH[e.ch].engineer?24:CH[e.ch].shaman?9:CH[e.ch].marksman?12:CH[e.ch].duelist?12:CH[e.ch].vamp?23:16;rr(x+58,y+47,bw,5,'#ffffff1c',cx,2);rr(x+58,y+47,bw*(1-Math.max(0,e.kc)/cd),5,e.kc>0?'#7a7f8f':'#4ade80',cx,2)}
  }
  cx.textAlign='center';
  const statusY=hasThree?98:20;

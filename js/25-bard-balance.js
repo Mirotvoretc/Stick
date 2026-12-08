@@ -63,7 +63,7 @@ function cdBuff(e){let m=1;const b=e.bf;if(b&&b.t>0)m*=1+b.cd;if(e.cp)m*=e.cp.cd
 function kcBuff(e){let m=1;if(e.cp)m*=e.cp.kcm;return m}
 
 /* ---------- Рукопашник: крит-комбо ---------- */
-function brawlCrit(e){const q=1-cl(e.hp/e.mh,0,1);return Math.min(.95,.30+q*.25+((e.ev&&e.ev.crit)||0)+(e.bcs||0)*.02)}
+function brawlCrit(e){const q=1-cl(e.hp/e.mh,0,1);return Math.min(.95,.35+q*.25+((e.ev&&e.ev.crit)||0)+(e.bcs||0)*.02)}
 function brawlRoll(e){if(!(CH[e.ch].brawler&&e.wp=='fist'))return false;const c=R()<brawlCrit(e);
  if(c){e.bcs=(e.bcs||0)+1;e.bcm=e.bcs>=2?1+.2*(e.bcs-1):1;if(e.bcs>=2)TX.push({x:e.x,y:e.y-e.h-44,t:'КОМБО ×'+e.bcs+' · урон ×'+e.bcm.toFixed(1),l:.9,c:'#ffb45e',s:18})}
  else{e.bcs=0;e.bcm=1}
